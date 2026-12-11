@@ -7,7 +7,11 @@ import { Orbits } from "../Orbits";
 
 export function Hero() {
   return (
-    <section id="home" className="relative isolate overflow-hidden px-[max(5vw,16px)] pt-[calc(var(--header-h)+clamp(24px,5vw,56px))] pb-[clamp(56px,7vw,96px)]">
+    <section
+      id="home"
+      data-anim-scope="hero"
+      className="relative isolate overflow-hidden px-[max(5vw,16px)] pt-[calc(var(--header-h)+clamp(24px,5vw,56px))] pb-[clamp(56px,7vw,96px)]"
+    >
       <Orbits />
       <div className="wrap relative grid items-center gap-x-8 gap-y-6 tab:min-h-[calc(100svh-var(--header-h)-80px)] tab:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         {/* cube first on mobile (like the square poster), right on desktop */}
@@ -16,36 +20,52 @@ export function Hero() {
         </div>
 
         <div className="relative z-10 flex flex-col items-start">
-          <div className="mb-6 flex items-center gap-4" data-reveal="up">
+          <div className="hero-enter mb-6 flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/brand/vinnovation.svg")} alt="Vinnovation" width={445} height={93} className="h-[22px] w-auto sm:h-[26px]" />
+            <img
+              src={asset("/brand/vinnovation.svg")}
+              alt="Vinnovation"
+              width={445}
+              height={93}
+              fetchPriority="high"
+              decoding="async"
+              className="h-[22px] w-auto sm:h-[26px]"
+            />
             <span className="h-7 w-px bg-white/25" aria-hidden />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/brand/vinuniversity.svg")} alt="VinUniversity" width={175} height={108} className="h-[34px] w-auto sm:h-[40px]" />
+            <img
+              src={asset("/brand/vinuniversity.svg")}
+              alt="VinUniversity"
+              width={175}
+              height={108}
+              fetchPriority="high"
+              decoding="async"
+              className="h-[34px] w-auto sm:h-[40px]"
+            />
           </div>
           <p className="sr-only">{hero.presenter}</p>
 
-          <h1 className="chroma font-display font-extrabold tracking-[-0.035em]" data-reveal="split">
+          <h1 className="hero-enter chroma font-display font-extrabold tracking-[-0.035em]" style={{ animationDelay: "0.06s" }}>
             <span className="block text-[clamp(38px,4.6vw,68px)] leading-[1.02]">{hero.titleTop}</span>
             <span className="mt-1 block text-[clamp(20px,2.7vw,40px)] leading-[1.1] tracking-[-0.02em]">{hero.titleBottom}</span>
           </h1>
 
-          <p className="mt-5 font-display text-[clamp(20px,2.2vw,28px)] font-light text-lavender italic" data-reveal="up" data-delay="0.3">
+          <p className="hero-enter mt-5 font-display text-[clamp(20px,2.2vw,28px)] font-light text-lavender italic" style={{ animationDelay: "0.14s" }}>
             {hero.tagline}
           </p>
 
-          <p className="pivot-word mt-6 w-full max-w-[520px]" data-reveal="up" data-delay="0.38" aria-label="Theme: PIVOT">
+          <p className="hero-enter pivot-word mt-6 w-full max-w-[520px]" style={{ animationDelay: "0.2s" }} aria-label="Theme: PIVOT">
             {hero.theme}
           </p>
 
-          <p className="mt-6 font-display text-[clamp(18px,1.7vw,21px)] font-bold" data-reveal="up" data-delay="0.44">
+          <p className="hero-enter mt-6 font-display text-[clamp(18px,1.7vw,21px)] font-bold" style={{ animationDelay: "0.26s" }}>
             <span className="warm-text">{hero.slogan}</span>
           </p>
-          <p className="mt-2 max-w-[52ch] text-mist" data-reveal="up" data-delay="0.48">
+          <p className="hero-enter mt-2 max-w-[52ch] text-mist" style={{ animationDelay: "0.3s" }}>
             {hero.intro}
           </p>
 
-          <div className="mt-7 flex flex-wrap gap-3" data-reveal="up" data-delay="0.52">
+          <div className="hero-enter mt-7 flex flex-wrap gap-3" style={{ animationDelay: "0.34s" }}>
             <a className="btn btn-primary" href={links.register} target="_blank" rel="noopener">
               Register Now <Arrow />
             </a>

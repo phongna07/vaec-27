@@ -1,60 +1,59 @@
-import * as THREE from "three";
+import { Color, MeshPhysicalMaterial } from "three";
 
 /* ------------------------------------------------------------------ */
-/* "Lit-from-within" glass for the PIVOT cube.                         */
+/* "Lit-from-within" instanced glass material for the PIVOT cube.      */
 /*                                                                     */
-/* The key visual's cube isn't shaded like painted plastic: every slab */
-/* glows on its own in its own warm hue (cream, gold, amber, orange,  */
-/* coral, red), and every edge catches a bright white-pink             */
-/* bevel. We keep MeshPhysicalMaterial (for clearcoat reflections of   */
-/* the studio environment) and patch its shader to:                    */
-/*   - give every slab its own two-tone gradient                       */
-/*   - add a self-illumination term so nothing goes dark/grey          */
-/*   - add a fake bevel rim + soft inner glow along every box edge     */
-/*   - add a lavender fresnel, like the light wrap in the posters      */
+/* One shared MeshPhysicalMaterial drives every slab and satellite via */
+/* per-instance attributes (aHalf, aColA, aColB, aDir, aParams),       */
+/* cutting ~36 materials & 2 shader compiles down to 1 single program. */
 /* ------------------------------------------------------------------ */
-
-export type GlassOptions = {
-  /** the slab's own two-colour gradient (sRGB hex), from colors[0] to colors[1] along `dir` */
-  colors: [string, string];
-  /** gradient direction in object space (need not be normalised) */
-  dir: [number, number, number];
-  /** 0..1, how strong the vertical glass streaks are on this slab */
-  streak?: number;
-  /** box half-extents (object space) */
-  half: [number, number, number];
-  /** 0..1, varies the glass streak pattern per slab */
-  seed: number;
-  /** strength of the self-illumination */
-  glow?: number;
-  transparent?: boolean;
-  opacity?: number;
-};
 
 const VERT_PARS = /* glsl */ `
+attribute vec3 aHalf;
+attribute vec3 aColA;
+attribute vec3 aColB;
+attribute vec3 aDir;
+attribute vec3 aParams;
 varying vec3 vObjPos;
 varying vec3 vObjNormal;
+varying vec3 vHalf;
+varying vec3 vColA;
+varying vec3 vColB;
+varying vec4 vParamsGrad;
+`;
+
+const VERT_BEGIN = /* glsl */ `
+#include <begin_vertex>
+vObjPos = position * aHalf * 2.0;
+vObjNormal = normal;
+vHalf = aHalf;
+vColA = aColA;
+vColB = aColB;
+vParamsGrad = vec4(aParams, dot(position, aDir) + 0.5);
 `;
 
 const FRAG_PARS = /* glsl */ `
-uniform vec3 uHalf;
-uniform vec3 uColA;
-uniform vec3 uColB;
-uniform vec3 uDir;
-uniform float uStreak;
-uniform float uSeed;
-uniform float uGlow;
 varying vec3 vObjPos;
 varying vec3 vObjNormal;
+varying vec3 vHalf;
+varying vec3 vColA;
+varying vec3 vColB;
+varying vec4 vParamsGrad;
 
-vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
-
+// Precomputed linear RGB constants (avoids 5 pow() calls per pixel)
+const vec3 G_CREAM       = vec3(1.0000, 0.8933, 0.7549);
+const vec3 G_RIM_TOP     = vec3(1.0000, 0.9141, 1.0000);
+const vec3 G_RIM_SIDE    = vec3(1.0000, 0.7931, 0.8933);
+const vec3 G_RIM_BOT     = vec3(1.0000, 0.2684, 0.3502);
+const vec3 G_BOT_EDGE    = vec3(0.8323, 0.0029, 0.0230);
+const vec3 G_BOT_CENTRE  = vec3(1.0000, 0.0815, 0.0933);
+const vec3 G_FRESNEL_COL = vec3(0.8524, 0.6121, 1.0000);
 `;
 
 const FRAG_COLOR = /* glsl */ `
 vec3 gN = vObjNormal;
 vec3 gA = abs(gN);
-vec3 gD = uHalf - abs(vObjPos);
+vec3 gD = vHalf - abs(vObjPos);
 bool gTop = gN.y > 0.5;
 bool gBottom = gN.y < -0.5;
 
@@ -62,80 +61,69 @@ bool gBottom = gN.y < -0.5;
 float gEdge = gA.x > 0.5 ? min(gD.y, gD.z) : (gA.y > 0.5 ? min(gD.x, gD.z) : min(gD.x, gD.y));
 
 // height inside this slab (0 bottom … 1 top)
-float gLy = clamp(vObjPos.y / uHalf.y * 0.5 + 0.5, 0.0, 1.0);
+float gLy = clamp(vObjPos.y / vHalf.y * 0.5 + 0.5, 0.0, 1.0);
 
-vec3 gCream = srgb(vec3(1.0, 0.95, 0.88));
-
-// this slab's own gradient — the only source of colour, so every layer can hold any hue
-float gT = smoothstep(0.0, 1.0, clamp(dot(vObjPos / uHalf, uDir) * 0.5 + 0.5, 0.0, 1.0));
-vec3 gSlab = mix(uColA, uColB, gT);
+// per-slab two-tone gradient (dot computed linearly in vertex shader)
+float gT = smoothstep(0.0, 1.0, clamp(vParamsGrad.w, 0.0, 1.0));
+vec3 gSlab = mix(vColA, vColB, gT);
 vec3 gBase;
 vec3 gRimCol;
 
 if (gTop) {
-  // tops keep the slab's own colour, just a little lifted towards the middle of the face
   float centre = smoothstep(0.0, 0.5, gEdge);
-  gBase = mix(gSlab, gCream, 0.06 + 0.12 * centre);
-  gRimCol = srgb(vec3(1.0, 0.96, 1.0));
+  gBase = mix(gSlab, G_CREAM, 0.06 + 0.12 * centre);
+  gRimCol = G_RIM_TOP;
 } else if (gBottom) {
-  // saturated, glowing red underside (lighter, pinker towards the middle)
   float centre = smoothstep(0.0, 0.45, gEdge);
-  gBase = mix(srgb(vec3(0.92, 0.07, 0.18)), srgb(vec3(1.0, 0.32, 0.34)), centre * 0.7);
-  gBase = mix(gBase, gSlab, 0.3); // patches of orange/coral in the red, like the poster
-  gRimCol = srgb(vec3(1.0, 0.55, 0.62));
+  gBase = mix(G_BOT_EDGE, G_BOT_CENTRE, centre * 0.7);
+  gBase = mix(gBase, gSlab, 0.3);
+  gRimCol = G_RIM_BOT;
 } else {
-  // sides: the slab's own gradient, a touch lighter at the slab's own top
-  gBase = mix(gSlab, gCream, smoothstep(0.55, 1.0, gLy) * 0.12);
-  // vertical glass streaks (refraction bands) running along each slab
+  gBase = mix(gSlab, G_CREAM, smoothstep(0.55, 1.0, gLy) * 0.12);
   float u = gA.x > 0.5 ? vObjPos.z : vObjPos.x;
-  float s = 0.5 + 0.5 * sin(u * 9.0 + uSeed * 6.2831);
-  s *= 0.5 + 0.5 * sin(u * 3.7 - uSeed * 4.0);
-  gBase = mix(gBase, gCream, s * s * uStreak * 0.7);
-  gRimCol = srgb(vec3(1.0, 0.9, 0.95));
+  float seed = vParamsGrad.y;
+  float s = 0.5 + 0.5 * sin(u * 9.0 + seed * 6.2831);
+  s *= 0.5 + 0.5 * sin(u * 3.7 - seed * 4.0);
+  gBase = mix(gBase, G_CREAM, s * s * vParamsGrad.x * 0.7);
+  gRimCol = G_RIM_SIDE;
 }
 
-float gRim = 1.0 - smoothstep(0.003, 0.022, gEdge);    // crisp bevel highlight
-float gBand = 1.0 - smoothstep(0.02, 0.12, gEdge);     // soft inner glow along edges
+float gRim = 1.0 - smoothstep(0.003, 0.022, gEdge);
+float gBand = 1.0 - smoothstep(0.02, 0.12, gEdge);
 
 diffuseColor.rgb = gBase;
-vec3 gEmit = gBase * uGlow * (gTop ? 1.15 : 1.12) + gRimCol * (gRim * 0.8 + gBand * 0.07);
+vec3 gEmit = gBase * vParamsGrad.z * (gTop ? 1.15 : 1.12) + gRimCol * (gRim * 0.8 + gBand * 0.07);
 `;
 
 const FRAG_EMIT = /* glsl */ `
 float gFres = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
-totalEmissiveRadiance += gEmit + srgb(vec3(0.93, 0.80, 1.0)) * gFres * 0.35;
+totalEmissiveRadiance += gEmit + G_FRESNEL_COL * gFres * 0.35;
 `;
 
-export function createGlassMaterial(o: GlassOptions) {
-  const material = new THREE.MeshPhysicalMaterial({
+/** Convert an sRGB hex string to Three.js linear RGB components. */
+export function hexToLinear(hex: string, target: Color): [number, number, number] {
+  target.set(hex);
+  return [target.r, target.g, target.b];
+}
+
+export function createInstancedGlassMaterial() {
+  const material = new MeshPhysicalMaterial({
     roughness: 0.14,
     metalness: 0,
     clearcoat: 1,
     clearcoatRoughness: 0.04,
     specularIntensity: 0.45,
     envMapIntensity: 0.4,
-    transparent: o.transparent ?? false,
-    opacity: o.opacity ?? 1,
   });
-  const uniforms = {
-    uHalf: { value: new THREE.Vector3(...o.half) },
-    uColA: { value: new THREE.Color(o.colors[0]) },
-    uColB: { value: new THREE.Color(o.colors[1]) },
-    uDir: { value: new THREE.Vector3(...o.dir).normalize() },
-    uStreak: { value: o.streak ?? 0.35 },
-    uSeed: { value: o.seed },
-    uGlow: { value: o.glow ?? 0.5 },
-  };
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\n${VERT_PARS}`)
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvObjPos = position;\nvObjNormal = normal;");
+      .replace("#include <begin_vertex>", VERT_BEGIN);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>\n${FRAG_PARS}`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${FRAG_COLOR}`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${FRAG_EMIT}`);
   };
-  material.customProgramCacheKey = () => "vaec-glass-v4";
+  material.customProgramCacheKey = () => "vaec-glass-instanced-v5";
   return material;
 }

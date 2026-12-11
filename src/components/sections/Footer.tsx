@@ -5,7 +5,7 @@ import { Orbits } from "../Orbits";
 
 export function Footer() {
   return (
-    <footer id="contact" className="band relative isolate overflow-hidden !pb-10" style={{ background: "linear-gradient(180deg,#0b0838 0%,#120d55 100%)" }}>
+    <footer id="contact" data-anim-scope="below" className="band relative isolate overflow-hidden !pb-10" style={{ background: "linear-gradient(180deg,#0b0838 0%,#120d55 100%)" }}>
       <Orbits />
       <div className="wrap relative">
         <div className="flex flex-col items-start justify-between gap-8 border-b border-white/15 pb-14 md:flex-row md:items-end">

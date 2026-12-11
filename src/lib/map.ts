@@ -19,18 +19,57 @@ const projection = () =>
     .fitExtent([[0, 0], [MAP_W, MAP_H]], { type: "MultiPoint", coordinates: [VIEW[0], VIEW[1]] })
     .clipExtent([[-2, -2], [MAP_W + 2, MAP_H + 2]]);
 
+/** Deduplicate sub-pixel polygon vertices in integer SVG coordinates to shrink asia.svg ~70%. */
+function simplifyPath(d: string, minDistSq: number): string {
+  const rings = d.match(/M[^MZ]+Z/g);
+  if (!rings) return d;
+  const kept: string[] = [];
+  for (const ring of rings) {
+    const pts = ring
+      .slice(1, -1)
+      .split("L")
+      .map((p) => {
+        const [x, y] = p.split(",");
+        return [Number(x), Number(y)] as const;
+      });
+    if (pts.length < 3) continue;
+    const out: [number, number][] = [[pts[0][0], pts[0][1]]];
+    for (let i = 1; i < pts.length; i++) {
+      const prev = out[out.length - 1];
+      const dx = pts[i][0] - prev[0];
+      const dy = pts[i][1] - prev[1];
+      if (dx * dx + dy * dy >= minDistSq) out.push([pts[i][0], pts[i][1]]);
+    }
+    if (out.length < 3) continue;
+    kept.push(`M${out.map(([x, y]) => `${x},${y}`).join("L")}Z`);
+  }
+  return kept.join("");
+}
+
 /** Real Natural Earth (1:50m) country shapes for East & Southeast Asia, as a standalone SVG. */
 export function landSvg() {
   const topo = world as unknown as Topology<{ countries: GeometryCollection<{ name: string }> }>;
   const all = feature(topo, topo.objects.countries) as FeatureCollection<Geometry, { name: string }>;
-  const path = geoPath(projection()).digits(1);
+  const path = geoPath(projection()).digits(0);
   const inView = (f: Feature) => {
     const [[x0, y0], [x1, y1]] = geoBounds(f);
     return x1 >= VIEW[0][0] - 2 && x0 <= VIEW[1][0] + 2 && y1 >= VIEW[0][1] - 2 && y0 <= VIEW[1][1] + 2;
   };
   const shapes = all.features.filter(inView);
-  const others = shapes.filter((f) => String(f.id) !== VIETNAM).map((f) => path(f)).join("");
-  const vn = shapes.filter((f) => String(f.id) === VIETNAM).map((f) => path(f)).join("");
+  const others = simplifyPath(
+    shapes
+      .filter((f) => String(f.id) !== VIETNAM)
+      .map((f) => path(f))
+      .join(""),
+    6.25, // 2.5 map units (~1.2px on screen)
+  );
+  const vn = simplifyPath(
+    shapes
+      .filter((f) => String(f.id) === VIETNAM)
+      .map((f) => path(f))
+      .join(""),
+    2.25, // 1.5 map units for crisp Vietnam border
+  );
   const grat = path(geoGraticule10()) ?? "";
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP_W} ${MAP_H}">

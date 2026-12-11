@@ -273,8 +273,7 @@ a {
 .btn-ghost {
   color: #fff;
   border-color: rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(8px);
+  background: rgba(17, 13, 74, 0.35);
 }
 .btn-ghost:hover {
   border-color: #fff;
@@ -291,7 +290,7 @@ a {
   box-shadow: 0 0 26px rgba(246, 196, 69, 0.55);
 }
 
-/* Header Register Now: red pill with pink border + pulsing ring */
+/* Header Register Now: red pill with pink border + compositor-only pulsing ring */
 .btn-nav {
   min-height: 42px;
   padding: 0 20px;
@@ -299,7 +298,16 @@ a {
   color: #fff;
   background: var(--cta);
   border: 2px solid #ffb4b8;
-  animation: pulse-ring 2.4s ease-in-out infinite;
+}
+.btn-nav::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid rgba(229, 35, 47, 0.72);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: pulse-ring 2.4s ease-out infinite;
 }
 .btn-nav:hover {
   background: #fff;
@@ -307,12 +315,14 @@ a {
   border-color: #fff;
 }
 @keyframes pulse-ring {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(229, 35, 47, 0.65);
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
   }
-  50% {
-    box-shadow: 0 0 0 9px rgba(229, 35, 47, 0);
+  70%,
+  100% {
+    transform: scale(1.14, 1.36);
+    opacity: 0;
   }
 }
 
@@ -320,11 +330,11 @@ a {
 /* Surfaces                                                            */
 /* ------------------------------------------------------------------ */
 .glass {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03));
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 .glass-hover {
   transition:
@@ -371,11 +381,13 @@ a {
   line-height: 1.6;
 }
 
-/* glow blobs */
+/* glow blobs — radial mask instead of expensive filter: blur(80px) */
 .blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
+  transform: scale(1.55);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.45) 38%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.45) 38%, transparent 72%);
   pointer-events: none;
   z-index: 0;
 }
@@ -551,6 +563,27 @@ a {
     transform: translateY(260%);
   }
 }
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-enter {
+  animation: hero-enter 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+
+/* Pause offscreen infinite animations to keep frame rate high */
+[data-anim-scope="below"]:not(.is-inview) .anim,
+[data-anim-scope="below"]:not(.is-inview) .route-flow,
+[data-anim-scope="below"]:not(.is-inview) .hanoi-ring,
+[data-anim-scope="hero"].is-offscreen .anim {
+  animation-play-state: paused !important;
+}
 
 /* ------------------------------------------------------------------ */
 /* Reveal-on-scroll initial states                                     */
@@ -578,7 +611,12 @@ html.js .line-mask {
   html.js [data-reveal="blocks"] > * {
     opacity: 1 !important;
   }
-  .btn-nav,
+  .hero-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .btn-nav::after,
   .route-flow,
   .hanoi-ring,
   .anim {

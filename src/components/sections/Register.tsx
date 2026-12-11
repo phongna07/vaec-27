@@ -7,7 +7,7 @@ export async function Register() {
   const qr = await QRCode.toString(links.register, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#110d4a", light: "#ffffff" } });
 
   return (
-    <section id="register" className="band relative" aria-labelledby="register-title">
+    <section id="register" data-anim-scope="below" className="band relative" aria-labelledby="register-title">
       <div className="wrap">
         <div
           className="edge relative isolate grid items-center gap-10 overflow-hidden rounded-[28px] p-[clamp(24px,5vw,64px)] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"

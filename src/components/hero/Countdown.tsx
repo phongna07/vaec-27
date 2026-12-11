@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { dates } from "@/content/site";
 
 type Parts = { d: number; h: number; m: number; s: number; finals: boolean };
@@ -18,12 +18,40 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /** Counts to the Round 1 deadline, then to Finals Day. Renders "--" on the server to avoid hydration drift. */
 export function Countdown() {
   const [p, setP] = useState<Parts | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const el = ref.current;
+    let id: ReturnType<typeof setInterval> | null = null;
+    let inView = true;
+
     const tick = () => setP(compute(Date.now()));
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
+    const sync = () => {
+      if (inView && !document.hidden) {
+        tick();
+        if (!id) id = setInterval(tick, 1000);
+      } else if (id) {
+        clearInterval(id);
+        id = null;
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        sync();
+      },
+      { threshold: 0 },
+    );
+    if (el) io.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+
+    return () => {
+      if (id) clearInterval(id);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
   }, []);
 
   const tiles: [string, string][] = [
@@ -34,7 +62,7 @@ export function Countdown() {
   ];
 
   return (
-    <div className="glass edge w-full max-w-[520px] p-4 sm:p-5" data-reveal="up" data-delay="0.55">
+    <div ref={ref} className="hero-enter glass edge w-full max-w-[520px] p-4 sm:p-5" style={{ animationDelay: "0.38s" }}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 font-display text-[15px] font-semibold text-white">
           <span className="relative flex h-2.5 w-2.5">

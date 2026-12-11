@@ -11,7 +11,7 @@ export function RouteMap() {
   const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
 
   return (
-    <section id="routes" className="band relative isolate overflow-hidden" aria-labelledby="routes-title">
+    <section id="routes" data-anim-scope="below" className="band relative isolate overflow-hidden" aria-labelledby="routes-title">
       <Orbits variant="soft" />
       <div className="wrap relative grid items-center gap-10 tab:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <div>
@@ -52,7 +52,7 @@ export function RouteMap() {
             {/* real Natural Earth land layer, generated at build time → /map/asia.svg */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img data-land src={asset("/map/asia.svg")} alt="" width={W} height={H} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full" />
-            <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
+            <svg data-map-svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
               <defs>
                 <linearGradient id="routeGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="0">
                   <stop offset="0" stopColor="#9DB5FF" />
@@ -62,13 +62,12 @@ export function RouteMap() {
                   <stop offset="0" stopColor="#FF2E3B" stopOpacity=".55" />
                   <stop offset="1" stopColor="#FF2E3B" stopOpacity="0" />
                 </radialGradient>
-                <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur stdDeviation="3.5" result="b" />
-                  <feMerge>
-                    <feMergeNode in="b" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
+                <radialGradient id="flightDot">
+                  <stop offset="0" stopColor="#fff" stopOpacity="1" />
+                  <stop offset="42%" stopColor="#fff" stopOpacity=".9" />
+                  <stop offset="70%" stopColor="#9DB5FF" stopOpacity=".35" />
+                  <stop offset="100%" stopColor="#1CD8FF" stopOpacity="0" />
+                </radialGradient>
               </defs>
 
               {/* routes: a faint solid trail that draws in, plus flowing dashes + "flights" */}
@@ -76,7 +75,7 @@ export function RouteMap() {
                 <g key={r.name}>
                   <path id={`route-${i}`} d={r.d} data-route fill="none" stroke="#7F97FF" strokeOpacity=".45" strokeWidth="1.1" />
                   <path d={r.d} data-flow className="route-flow" />
-                  <circle r="3" fill="#fff" filter="url(#softGlow)" data-flow>
+                  <circle r="6.5" fill="url(#flightDot)" data-flow>
                     <animateMotion dur={`${(2.2 + r.len / 260).toFixed(2)}s`} begin={`${(-i * 0.37).toFixed(2)}s`} repeatCount="indefinite" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".45 0 .55 1">
                       <mpath href={`#route-${i}`} />
                     </animateMotion>

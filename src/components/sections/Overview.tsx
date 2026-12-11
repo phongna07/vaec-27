@@ -18,7 +18,7 @@ const Sub = ({ children, kicker }: { children: React.ReactNode; kicker?: string 
 
 export function Overview() {
   return (
-    <section id="overview" className="band relative isolate overflow-hidden bg-[var(--indigo-950)]" aria-labelledby="overview-title">
+    <section id="overview" data-anim-scope="below" className="band relative isolate overflow-hidden bg-[var(--indigo-950)]" aria-labelledby="overview-title">
       <Orbits variant="soft" />
       <div className="wrap relative">
         <SectionHead id="overview-title" kicker={overview.kicker} title={overview.title} lead={overview.lead} />
@@ -47,7 +47,11 @@ export function Overview() {
           <div className="grid grid-cols-2 gap-3 tab:grid-cols-5" data-reveal="blocks">
             {overview.values.map((v) => (
               <div key={v.name} className="glass glass-hover relative overflow-hidden p-5 max-tab:last:col-span-2" style={{ borderTop: `3px solid ${v.color}` }}>
-                <span aria-hidden className="absolute -top-12 -right-12 h-28 w-28 rounded-full opacity-25 blur-2xl" style={{ background: v.color }} />
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full opacity-30"
+                  style={{ background: `radial-gradient(circle, ${v.color} 0%, transparent 70%)` }}
+                />
                 <b className="relative block font-display text-[20px] font-bold" style={{ color: v.color }}>
                   {v.name}
                 </b>

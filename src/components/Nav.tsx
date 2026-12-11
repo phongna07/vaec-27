@@ -34,16 +34,33 @@ export function Nav() {
       const el = document.getElementById(id);
       if (el) io.observe(el);
     });
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-      setScrolled(scrollY > 24);
+    let maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    let wasScrolled = false;
+
+    const measure = () => {
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     };
+    const onScroll = () => {
+      if (bar.current) bar.current.style.transform = `scaleX(${maxScroll > 0 ? window.scrollY / maxScroll : 0})`;
+      const next = window.scrollY > 24;
+      if (next !== wasScrolled) {
+        wasScrolled = next;
+        setScrolled(next);
+      }
+    };
+    const ro = new ResizeObserver(() => {
+      measure();
+      onScroll();
+    });
+    ro.observe(document.documentElement);
     onScroll();
-    addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
     return () => {
       io.disconnect();
-      removeEventListener("scroll", onScroll);
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
     };
   }, []);
 
@@ -57,7 +74,7 @@ export function Nav() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background,box-shadow,border-color] duration-500 ${
         scrolled || open
-          ? "border-b border-white/10 bg-[rgba(9,7,46,0.72)] shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+          ? "border-b border-white/10 bg-[rgba(9,7,46,0.78)] shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       }`}
     >
