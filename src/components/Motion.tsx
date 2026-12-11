@@ -18,13 +18,19 @@ declare global {
 const HEADER_OFFSET = -72;
 
 /**
+ * The one entrance motion used across the site: fade + slide up.
+ * No scale, no 3D depth, no blur, so nothing appears to zoom while scrolling.
+ */
+const REVEAL = { y: 32, duration: 0.9, ease: "power3.out", stagger: 0.08 } as const;
+
+/**
  * Site-wide motion layer.
  *  - Lenis smooth scrolling (synced to GSAP's ticker) + smooth in-page anchor links
  *  - Declarative scroll reveals driven by data attributes:
- *      data-reveal="split"   headline lines rise out of a mask, chroma offset settles
- *      data-reveal="up"      fade + rise + de-blur
- *      data-reveal="blocks"  children assemble like cube blocks (3D flip, stagger)
- *      data-reveal="scale"   fade + scale up
+ *    (all share the REVEAL preset: fade + slide up, same distance / duration / easing)
+ *      data-reveal="split"   headline lines slide up out of a mask, chroma offset settles
+ *      data-reveal="up"      element fades + slides up
+ *      data-reveal="blocks"  children fade + slide up in a stagger (data-from="center" to stagger from the middle)
  *      data-count="131"      number counts up
  *      data-bar="20"         bar grows to N% of its track
  *      data-parallax="0.15"  drifts on scroll
@@ -87,11 +93,11 @@ export function Motion() {
               self.masks.forEach((m) => m.classList.add("line-mask"));
               const tl = gsap.timeline({ scrollTrigger: once(el, "top 88%") });
               tl.from(self.lines, {
-                yPercent: 115,
-                rotate: 2.5,
-                duration: 1.15,
-                ease: "expo.out",
-                stagger: 0.09,
+                yPercent: 110,
+                opacity: 0,
+                duration: REVEAL.duration,
+                ease: REVEAL.ease,
+                stagger: REVEAL.stagger,
                 delay: Number(el.dataset.delay || 0),
               });
               if (chroma) {
@@ -100,9 +106,9 @@ export function Motion() {
                   { textShadow: "-0.32em 0.06em 0 rgba(255,46,59,0), 0.28em -0.04em 0 rgba(28,216,255,0.55)" },
                   {
                     textShadow: "-0.045em 0.035em 0 rgba(255,46,59,0.78), 0.02em -0.01em 0 rgba(28,216,255,0.18)",
-                    duration: 1.3,
-                    ease: "expo.out",
-                    stagger: 0.09,
+                    duration: REVEAL.duration + 0.3,
+                    ease: REVEAL.ease,
+                    stagger: REVEAL.stagger,
                   },
                   "<0.05",
                 );
@@ -112,47 +118,35 @@ export function Motion() {
           });
         });
 
-        /* --- fade up --- */
+        /* --- fade + slide up --- */
         gsap.utils.toArray<HTMLElement>('[data-reveal="up"]').forEach((el) => {
           gsap.fromTo(
             el,
-            { opacity: 0, y: 40, filter: "blur(10px)" },
+            { opacity: 0, y: REVEAL.y },
             {
               opacity: 1,
               y: 0,
-              filter: "blur(0px)",
-              duration: 1.1,
-              ease: "power3.out",
+              duration: REVEAL.duration,
+              ease: REVEAL.ease,
               delay: Number(el.dataset.delay || 0),
               scrollTrigger: once(el),
-              clearProps: "filter",
+              clearProps: "transform", // hand transform back to CSS (hover lifts)
             },
           );
         });
 
-        /* --- scale --- */
-        gsap.utils.toArray<HTMLElement>('[data-reveal="scale"]').forEach((el) => {
-          gsap.fromTo(
-            el,
-            { opacity: 0, scale: 0.9 },
-            { opacity: 1, scale: 1, duration: 1.3, ease: "expo.out", delay: Number(el.dataset.delay || 0), scrollTrigger: once(el) },
-          );
-        });
-
-        /* --- cube-block assembly --- */
+        /* --- staggered children: same fade + slide up --- */
         gsap.utils.toArray<HTMLElement>('[data-reveal="blocks"]').forEach((el) => {
           const kids = Array.from(el.children) as HTMLElement[];
           gsap.fromTo(
             kids,
-            { opacity: 0, y: 70, rotateX: -62, z: -120, transformPerspective: 1000, transformOrigin: "50% 0%" },
+            { opacity: 0, y: REVEAL.y },
             {
               opacity: 1,
               y: 0,
-              rotateX: 0,
-              z: 0,
-              duration: 1.1,
-              ease: "power4.out",
-              stagger: { each: 0.08, from: el.dataset.from === "center" ? "center" : "start" },
+              duration: REVEAL.duration,
+              ease: REVEAL.ease,
+              stagger: { each: REVEAL.stagger, from: el.dataset.from === "center" ? "center" : "start" },
               scrollTrigger: once(el, "top 88%"),
               clearProps: "transform",
             },
@@ -220,10 +214,10 @@ export function Motion() {
           });
           const tl = gsap.timeline({ scrollTrigger: once(el, "top 75%") });
           tl.from(el.querySelectorAll("[data-land]"), { opacity: 0, duration: 1.2, ease: "power2.out" })
-            .from(el.querySelectorAll("[data-city]"), { scale: 0, transformOrigin: "50% 50%", duration: 0.5, stagger: 0.05, ease: "back.out(3)" }, "-=0.6")
+            .from(el.querySelectorAll("[data-city]"), { opacity: 0, y: 10, duration: 0.5, stagger: 0.05, ease: REVEAL.ease }, "-=0.6")
             .to(base, { strokeDashoffset: 0, duration: 1.4, stagger: 0.06, ease: "power2.inOut" }, "-=0.4")
-            .from(el.querySelectorAll("[data-label]"), { opacity: 0, y: 6, duration: 0.5, stagger: 0.04 }, "-=1.2")
-            .from(el.querySelectorAll("[data-hanoi]"), { scale: 0, transformOrigin: "50% 50%", duration: 0.8, ease: "back.out(2.5)" }, "-=0.8")
+            .from(el.querySelectorAll("[data-label]"), { opacity: 0, y: 10, duration: 0.5, stagger: 0.04, ease: REVEAL.ease }, "-=1.2")
+            .from(el.querySelectorAll("[data-hanoi]"), { opacity: 0, y: 14, duration: 0.8, ease: REVEAL.ease }, "-=0.8")
             .to(el.querySelectorAll("[data-flow]"), { opacity: 1, duration: 0.8 }, "-=0.3");
         });
 

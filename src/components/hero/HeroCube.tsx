@@ -15,7 +15,7 @@ const CubeScene = dynamic(() => import("./CubeScene"), {
 /** Hero stage: warm bloom + light rays behind the WebGL cube. */
 export function HeroCube() {
   return (
-    <div className="relative aspect-square w-full max-w-[640px] justify-self-center select-none" data-reveal="scale" data-delay="0.15">
+    <div className="relative aspect-square w-full max-w-[640px] justify-self-center select-none" data-reveal="up" data-delay="0.15">
       {/* bloom */}
       <div
         aria-hidden

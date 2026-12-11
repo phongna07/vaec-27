@@ -12,7 +12,7 @@ export async function Register() {
         <div
           className="edge relative isolate grid items-center gap-10 overflow-hidden rounded-[28px] p-[clamp(24px,5vw,64px)] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"
           style={{ background: "linear-gradient(135deg, #1e3fe0 0%, #2d5bff 45%, #3b2fc4 100%)" }}
-          data-reveal="scale"
+          data-reveal="up"
         >
           <div aria-hidden className="blob -top-24 -right-24 h-80 w-80 bg-[#1cd8ff] opacity-40" />
           <div aria-hidden className="blob -bottom-32 left-1/3 h-80 w-80 bg-[#ff8a3d] opacity-25" />

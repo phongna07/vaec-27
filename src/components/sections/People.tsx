@@ -27,7 +27,7 @@ function Card({ p, kind, onOpen, wide }: { p: Person; kind: string; onOpen: (p: 
     <button
       type="button"
       onClick={(e) => onOpen(p, kind, e.currentTarget)}
-      className={`glass group relative w-full cursor-pointer p-6 text-inherit transition-[transform,border-color,box-shadow] duration-300 hover:z-10 hover:scale-[1.04] hover:border-[rgba(182,178,255,.5)] hover:shadow-[0_24px_60px_-24px_rgba(45,91,255,.7)] focus-visible:scale-[1.04] ${
+      className={`glass group relative w-full cursor-pointer p-6 text-inherit transition-[transform,border-color,box-shadow] duration-300 hover:z-10 hover:-translate-y-1 hover:border-[rgba(182,178,255,.5)] hover:shadow-[0_24px_60px_-24px_rgba(45,91,255,.7)] focus-visible:-translate-y-1 ${
         wide ? "grid grid-cols-[96px_1fr] items-center gap-5 text-left" : "flex flex-col items-center text-center"
       }`}
     >

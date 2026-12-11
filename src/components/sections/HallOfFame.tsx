@@ -25,10 +25,10 @@ export function HallOfFame() {
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     el.animate(
       [
-        { opacity: 0, transform: "translateY(16px)", filter: "blur(6px)" },
-        { opacity: 1, transform: "none", filter: "blur(0)" },
+        { opacity: 0, transform: "translateY(32px)" },
+        { opacity: 1, transform: "none" },
       ],
-      { duration: 550, easing: "cubic-bezier(.2,.8,.2,1)" },
+      { duration: 600, easing: "cubic-bezier(.215,.61,.355,1)" } // ≈ power3.out, matches Motion.tsx,
     );
   }, [year]);
 
