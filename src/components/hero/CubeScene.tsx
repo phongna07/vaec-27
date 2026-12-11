@@ -46,11 +46,26 @@ const DIRS: [number, number, number][] = [
   [0.7, 0.7, 0.7], // diagonal
 ];
 
-/** A per-slab look: family biased by layer, then jittered, with its own gradient direction. */
-function pickLook(r: () => number, warmth: number): Look {
-  // warmth 0 = creamy, 1 = red; the jitter keeps neighbouring slabs from matching
-  const t = Math.min(0.999, Math.max(0, warmth + (r() - 0.5) * 0.5));
-  const i = Math.floor(t * FAMILIES.length);
+/**
+ * Deals colour families like a shuffled deck: every family is used once before any repeats,
+ * so reds, oranges, golds and creams end up spread evenly through all three layers.
+ */
+function familyBag(r: () => number) {
+  let bag: number[] = [];
+  return () => {
+    if (!bag.length) {
+      bag = FAMILIES.map((_, i) => i);
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(r() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+    }
+    return bag.pop()!;
+  };
+}
+
+/** A per-slab look: its colour family, gradient direction, streaks and glow. */
+function pickLook(r: () => number, i: number): Look {
   const [a, b] = FAMILIES[i];
   const flip = r() < 0.5;
   return {
@@ -93,6 +108,7 @@ function splitRect(r: () => number, x: number, z: number, w: number, d: number, 
 function buildBlocks(seed = 2027): Block[] {
   const r = rng(seed); // layout — keep its call sequence stable so the cube's structure doesn't change
   const rc = rng(seed * 31 + 7); // colours
+  const nextFamily = familyBag(rc);
   const blocks: Block[] = [];
   let id = 0;
   for (let layer = 0; layer < 3; layer++) {
@@ -104,9 +120,8 @@ function buildBlocks(seed = 2027): Block[] {
       const x = -1.5 + gx * UNIT + w / 2;
       const z = -1.5 + gz * UNIT + d / 2;
       const y = -1 + layer; // layer centres: -1, 0, 1
-      // top & bottom layers lean red (orange-red → hot red), the middle layer cream / yellow / gold / amber
-      const warmth = (layer === 1 ? 0.33 : 0.8) + (r() - 0.5) * 0.2;
-      const look = pickLook(rc, warmth);
+      r(); // formerly the colour roll; kept so the layout sequence (and the cube's structure) stays identical
+      const look = pickLook(rc, nextFamily());
       const pop = r() < 0.28 ? 0.06 + r() * 0.12 : 0;
       blocks.push({ id: id++, layer, x, z, w, d, y, h: 1, look, pop });
     }
@@ -153,8 +168,8 @@ function BlockMesh({ b }: { b: Block }) {
   const [py, sy] = b.layer === 1 ? [b.y, b.h - GAP] : ext(b.y, b.h);
 
   const material = useMemo(
-    () => createGlassMaterial({ ...b.look, half: [sx / 2, sy / 2, sz / 2], y: py, seed: (b.id * 0.618) % 1 }),
-    [b.look, b.id, sx, sy, sz, py],
+    () => createGlassMaterial({ ...b.look, half: [sx / 2, sy / 2, sz / 2], seed: (b.id * 0.618) % 1 }),
+    [b.look, b.id, sx, sy, sz],
   );
   useEffect(() => () => material.dispose(), [material]);
 
@@ -268,12 +283,12 @@ function PivotCube({ shared }: { shared: React.RefObject<Shared> }) {
 function Satellites() {
   const items = useMemo(
     () => [
-      { p: [-2.75, 1.9, -1], s: 0.42, f: 6, r: [0.4, 0.6, 0.2], h: -0.3 },
-      { p: [2.6, 2.4, -0.6], s: 0.5, f: 2, r: [0.8, 0.2, 0.5], h: 0.35 },
-      { p: [2.85, -0.5, 0.4], s: 0.26, f: 7, r: [0.2, 0.9, 0.1], h: -0.6 },
-      { p: [-2.8, -1.5, 0.2], s: 0.36, f: 8, r: [0.6, 0.3, 0.7], h: -1.0 },
-      { p: [-1.9, -2.6, -1.6], s: 0.22, f: 3, r: [0.1, 0.4, 0.9], h: -0.3 },
-      { p: [2.1, -2.5, -1.2], s: 0.3, f: 5, r: [0.5, 0.5, 0.3], h: 0.15 },
+      { p: [-2.75, 1.9, -1], s: 0.42, f: 6, r: [0.4, 0.6, 0.2] },
+      { p: [2.6, 2.4, -0.6], s: 0.5, f: 2, r: [0.8, 0.2, 0.5] },
+      { p: [2.85, -0.5, 0.4], s: 0.26, f: 7, r: [0.2, 0.9, 0.1] },
+      { p: [-2.8, -1.5, 0.2], s: 0.36, f: 8, r: [0.6, 0.3, 0.7] },
+      { p: [-1.9, -2.6, -1.6], s: 0.22, f: 3, r: [0.1, 0.4, 0.9] },
+      { p: [2.1, -2.5, -1.2], s: 0.3, f: 5, r: [0.5, 0.5, 0.3] },
     ],
     [],
   );
@@ -285,8 +300,6 @@ function Satellites() {
           colors: FAMILIES[it.f],
           dir: DIRS[i % DIRS.length],
           half: [it.s / 2, it.s / 2, it.s / 2],
-          y: it.h,
-          yScale: 1.1 / it.s,
           seed: i * 0.37,
           glow: 0.6,
           transparent: true,
