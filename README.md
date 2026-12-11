@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VAEC 2027 — Landing page
 
-## Getting Started
+One-page site for the **VinUniversity Asian Entrepreneurship Competition 2027** (theme: _PIVOT_).
+Next.js 16 (App Router) · Tailwind CSS 4 · React Three Fiber · GSAP + Lenis · d3-geo. Fully static, no backend.
 
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev      # http://localhost:3000
+pnpm build    # static site → out/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`out/` is plain HTML/CSS/JS and can be uploaded to any static host (Netlify, GitHub Pages, Vercel, VinUni hosting, an S3 bucket…).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Env var | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Public URL, used for the Facebook/Zalo share image, e.g. `https://vaec.example.com` |
+| `NEXT_PUBLIC_BASE_PATH` | Only if hosted in a sub-folder, e.g. `/vaec2027` (GitHub Pages project sites) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Updating content
 
-## Learn More
+**Everything editable is in [`src/content/site.ts`](src/content/site.ts)**: links (Google Form, booklet, socials), dates, countdown targets, stats, Hall of Fame winners/videos/photos, timeline, criteria, prizes, FAQ, judges & mentors, footer.
 
-To learn more about Next.js, take a look at the following resources:
+- **Registration link**: change `links.register`. The QR code is regenerated from it at build time.
+- **"To be announced"**: leave a value `undefined` (e.g. `links.submit`, `rules.meta[].v`, a person's `name`) to show the red TBA pill.
+- **Hall of Fame**: add `youtubeId` to embed a recap (it loads only on click). Put photos in `public/hof/<year>/` and list them in `photos`.
+- **People**: put photos in `public/people/` and set `photo: "/people/name.webp"`.
+- **Timeline "Now" tag**: computed automatically from `start`/`end` (GMT+7).
+- **Countdown**: counts to `dates.round1Deadline`, then switches to `dates.finals`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Where things live
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Path | What |
+| --- | --- |
+| `src/components/hero/CubeScene.tsx` | Interactive 3D PIVOT cube: follows the mouse, drag to spin (inertia), layers twist every few seconds, explodes slightly on scroll |
+| `src/lib/map.ts`, `src/app/map/asia.svg/route.ts` | Real Natural Earth map, projected at build time into a static `/map/asia.svg` |
+| `src/components/sections/RouteMap.tsx` | Animated flight routes into Hanoi |
+| `src/components/Motion.tsx` | Smooth scroll + all scroll reveals (`data-reveal="split" \| "up" \| "blocks" \| "scale"`, `data-count`, `data-bar`, `data-parallax`, `data-timeline`) |
+| `src/app/globals.css` | Design tokens (colours from the key visual), buttons, glass cards, chroma headline effect |
+| `public/brand/` | Vinnovation and VinUniversity logos, traced from the key visual (white SVG + PNG). Swap in the official files if you have them |
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Visitors with "reduce motion" turned on get no smooth scroll, reveals, twisting or pulsing, and all content stays visible.

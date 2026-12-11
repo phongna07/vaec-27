@@ -1,0 +1,121 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { links, nav } from "@/content/site";
+import { asset } from "@/lib/asset";
+import { CubeMark } from "./CubeMark";
+
+/** Which nav item lights up for each section (scrollspy). */
+const SPY: Record<string, string> = {
+  home: "home",
+  routes: "home",
+  register: "home",
+  achievements: "home",
+  "hall-of-fame": "home",
+  why: "home",
+  overview: "overview",
+  rules: "rules",
+  judges: "judges",
+  contact: "judges",
+};
+
+export function Nav() {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("home");
+  const [scrolled, setScrolled] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(SPY[e.target.id] ?? "home")),
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    Object.keys(SPY).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+      setScrolled(scrollY > 24);
+    };
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, []);
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-[background,box-shadow,border-color] duration-500 ${
+        scrolled || open
+          ? "border-b border-white/10 bg-[rgba(9,7,46,0.72)] shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+          : "border-b border-transparent bg-transparent"
+      }`}
+    >
+      <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1340px] items-center gap-4 px-[max(5vw,16px)]">
+        <a href="#home" className="mr-auto flex items-center gap-3 no-underline" aria-label="VAEC 2027 home">
+          <CubeMark className="h-9 w-9 drop-shadow-[0_0_14px_rgba(255,138,61,0.55)]" />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-[19px] font-extrabold tracking-[-0.01em]">VAEC</span>
+            <span className="font-display text-[11px] font-semibold tracking-[0.32em] text-lavender">2027</span>
+          </span>
+          <span className="mx-1 hidden h-7 w-px bg-white/20 sm:block" aria-hidden />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={asset("/brand/vinnovation.svg")} alt="Vinnovation" width={445} height={93} className="hidden h-[18px] w-auto opacity-90 sm:block" />
+        </a>
+
+        <button
+          type="button"
+          className="relative grid h-11 w-11 place-items-center rounded-xl bg-white/10 nav:hidden"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="nav-links"
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span className={`absolute h-0.5 w-5 bg-white transition-transform duration-300 ${open ? "rotate-45" : "-translate-y-1.5"}`} />
+          <span className={`absolute h-0.5 w-5 bg-white transition-opacity duration-200 ${open ? "opacity-0" : ""}`} />
+          <span className={`absolute h-0.5 w-5 bg-white transition-transform duration-300 ${open ? "-rotate-45" : "translate-y-1.5"}`} />
+        </button>
+
+        <div
+          id="nav-links"
+          className={`${
+            open ? "flex" : "hidden"
+          } absolute inset-x-0 top-16 flex-col gap-1 border-b border-white/10 bg-[rgba(9,7,46,0.96)] px-[max(5vw,16px)] pt-3 pb-6 backdrop-blur-xl nav:static nav:flex nav:flex-row nav:items-center nav:border-0 nav:bg-transparent nav:p-0 nav:backdrop-blur-none`}
+          onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}
+        >
+          {nav.map((n) => (
+            <a
+              key={n.id}
+              href={n.href}
+              aria-current={active === n.id ? "true" : undefined}
+              className={`relative rounded-lg px-3.5 py-3 text-[15px] font-medium whitespace-nowrap no-underline transition-colors nav:py-2.5 ${
+                active === n.id ? "bg-white/12 text-white" : "text-mist hover:text-white"
+              }`}
+            >
+              {n.label}
+            </a>
+          ))}
+          <a href={links.register} target="_blank" rel="noopener" className="btn btn-nav mt-3 nav:mt-0 nav:ml-3">
+            Register Now
+          </a>
+        </div>
+      </nav>
+      <div
+        ref={bar}
+        aria-hidden
+        className="absolute bottom-[-1px] left-0 h-[2px] w-full origin-left"
+        style={{ background: "var(--warm)", transform: "scaleX(0)" }}
+      />
+    </header>
+  );
+}
