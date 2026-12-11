@@ -1,10 +1,11 @@
 "use client";
 /* eslint-disable react-hooks/immutability -- the R3F frame loop mutates three.js objects and shared pointer state imperatively, by design */
 
-import { Edges, Environment, Float, Lightformer } from "@react-three/drei";
+import { Environment, Float, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { createGlassMaterial } from "./glassMaterial";
 
 /* ------------------------------------------------------------------ */
 /* Procedural "PIVOT" cube                                             */
@@ -13,12 +14,53 @@ import * as THREE from "three";
 /* protrude. Layers can twist 90° — the cube literally pivots.         */
 /* ------------------------------------------------------------------ */
 
-type Block = { id: number; layer: number; x: number; z: number; w: number; d: number; y: number; h: number; color: string; pop: number };
+type Look = { colors: [string, string]; dir: [number, number, number]; streak: number; glow: number };
+type Block = { id: number; layer: number; x: number; z: number; w: number; d: number; y: number; h: number; look: Look; pop: number };
 
 const GRID = 6; // half-unit grid per side (cube side = 3)
 const UNIT = 3 / GRID;
 const GAP = 0.035;
-const RAMP = ["#FFE9C4", "#FFD27A", "#FFB547", "#FF9A3D", "#FF7A3A", "#FF5A3C", "#FF3A3D", "#EE1F3A"];
+/**
+ * Colour families seen in the key visual, coolest/creamiest → hottest/reddest.
+ * Each is a two-tone pair a slab blends across, so neighbours read as separate
+ * pieces of glass instead of one smooth top-to-bottom ramp.
+ */
+const FAMILIES: [string, string][] = [
+  ["#FFF4E2", "#FFD6A4"], // near-white cream
+  ["#FFEBC8", "#FFBE78"], // cream → apricot
+  ["#FFF0B8", "#FFC23C"], // pale lemon → gold
+  ["#FFD98A", "#FF9F2E"], // gold → amber
+  ["#FFE2CF", "#FF9C86"], // peach → soft coral
+  ["#FFB45A", "#FF6A2E"], // amber → orange
+  ["#FF9A5C", "#FF4A3C"], // orange → coral red
+  ["#FF6A4A", "#F0203A"], // coral → red
+  ["#FF4A56", "#E0122E"], // hot red
+];
+const DIRS: [number, number, number][] = [
+  [0, 1, 0], // light top, deep bottom
+  [0, -1, 0], // deep top, light bottom
+  [1, 0.35, 0], // sideways across x
+  [-1, 0.35, 0],
+  [0, 0.35, 1], // sideways across z
+  [0, 0.35, -1],
+  [0.7, 0.7, 0.7], // diagonal
+];
+
+/** A per-slab look: family biased by layer, then jittered, with its own gradient direction. */
+function pickLook(r: () => number, warmth: number): Look {
+  // warmth 0 = creamy, 1 = red; the jitter keeps neighbouring slabs from matching
+  const t = Math.min(0.999, Math.max(0, warmth + (r() - 0.5) * 0.5));
+  const i = Math.floor(t * FAMILIES.length);
+  const [a, b] = FAMILIES[i];
+  const flip = r() < 0.5;
+  return {
+    colors: flip ? [b, a] : [a, b],
+    dir: DIRS[Math.floor(r() * DIRS.length)],
+    streak: 0.12 + r() * 0.45,
+    // pale glass glows hardest in the poster; without the boost it reads grey on shaded faces
+    glow: 0.42 + r() * 0.2 + (1 - i / (FAMILIES.length - 1)) * 0.22,
+  };
+}
 
 function rng(seed: number) {
   return () => {
@@ -49,7 +91,8 @@ function splitRect(r: () => number, x: number, z: number, w: number, d: number, 
 }
 
 function buildBlocks(seed = 2027): Block[] {
-  const r = rng(seed);
+  const r = rng(seed); // layout — keep its call sequence stable so the cube's structure doesn't change
+  const rc = rng(seed * 31 + 7); // colours
   const blocks: Block[] = [];
   let id = 0;
   for (let layer = 0; layer < 3; layer++) {
@@ -61,11 +104,11 @@ function buildBlocks(seed = 2027): Block[] {
       const x = -1.5 + gx * UNIT + w / 2;
       const z = -1.5 + gz * UNIT + d / 2;
       const y = -1 + layer; // layer centres: -1, 0, 1
-      // warmer/redder towards the bottom, creamier on top (like the poster)
-      const t = Math.min(0.999, Math.max(0, (2 - layer) / 2.4 + (r() - 0.5) * 0.7));
-      const color = RAMP[Math.floor(t * RAMP.length)];
+      // top & bottom layers lean red (orange-red → hot red), the middle layer cream / yellow / gold / amber
+      const warmth = (layer === 1 ? 0.33 : 0.8) + (r() - 0.5) * 0.2;
+      const look = pickLook(rc, warmth);
       const pop = r() < 0.28 ? 0.06 + r() * 0.12 : 0;
-      blocks.push({ id: id++, layer, x, z, w, d, y, h: 1, color, pop });
+      blocks.push({ id: id++, layer, x, z, w, d, y, h: 1, look, pop });
     }
   }
   return blocks;
@@ -78,7 +121,10 @@ function bakeTwist(blocks: Block[], layer: number, dir: 1 | -1): Block[] {
     // rotation by θ = dir·90° about +Y:  x' = x cosθ + z sinθ ; z' = −x sinθ + z cosθ
     const x = dir * b.z;
     const z = -dir * b.x;
-    return { ...b, x: round(x), z: round(z), w: b.d, d: b.w };
+    // the slab's gradient direction turns with it
+    const [dx, dy, dz] = b.look.dir;
+    const look: Look = { ...b.look, dir: [dir * dz, dy, -dir * dx] };
+    return { ...b, x: round(x), z: round(z), w: b.d, d: b.w, look };
   });
 }
 const round = (v: number) => Math.round(v * 1000) / 1000;
@@ -106,25 +152,15 @@ function BlockMesh({ b }: { b: Block }) {
   const [pz, sz] = ext(b.z, b.d);
   const [py, sy] = b.layer === 1 ? [b.y, b.h - GAP] : ext(b.y, b.h);
 
-  const color = useMemo(() => new THREE.Color(b.color), [b.color]);
-  const emissive = useMemo(() => new THREE.Color(b.color).multiplyScalar(0.42), [b.color]);
+  const material = useMemo(
+    () => createGlassMaterial({ ...b.look, half: [sx / 2, sy / 2, sz / 2], y: py, seed: (b.id * 0.618) % 1 }),
+    [b.look, b.id, sx, sy, sz, py],
+  );
+  useEffect(() => () => material.dispose(), [material]);
 
   return (
-    <mesh position={[px, py, pz]} userData={{ base: new THREE.Vector3(px, py, pz) }}>
+    <mesh position={[px, py, pz]} material={material} userData={{ base: new THREE.Vector3(px, py, pz) }}>
       <boxGeometry args={[sx, sy, sz]} />
-      <meshPhysicalMaterial
-        color={color}
-        emissive={emissive}
-        roughness={0.3}
-        metalness={0}
-        clearcoat={1}
-        clearcoatRoughness={0.1}
-        iridescence={0.2}
-        iridescenceIOR={1.3}
-        sheen={0.35}
-        sheenColor="#F2C4FF"
-      />
-      <Edges threshold={20} color="#FFF0F6" transparent opacity={0.55} />
     </mesh>
   );
 }
@@ -232,15 +268,34 @@ function PivotCube({ shared }: { shared: React.RefObject<Shared> }) {
 function Satellites() {
   const items = useMemo(
     () => [
-      { p: [-2.75, 1.9, -1], s: 0.42, c: "#FFB37A", r: [0.4, 0.6, 0.2] },
-      { p: [2.6, 2.4, -0.6], s: 0.5, c: "#FFE2BF", r: [0.8, 0.2, 0.5] },
-      { p: [2.85, -0.5, 0.4], s: 0.26, c: "#FF8A3D", r: [0.2, 0.9, 0.1] },
-      { p: [-2.8, -1.5, 0.2], s: 0.36, c: "#FF5A3D", r: [0.6, 0.3, 0.7] },
-      { p: [-1.9, -2.6, -1.6], s: 0.22, c: "#FFC63A", r: [0.1, 0.4, 0.9] },
-      { p: [2.1, -2.5, -1.2], s: 0.3, c: "#FFD9B0", r: [0.5, 0.5, 0.3] },
+      { p: [-2.75, 1.9, -1], s: 0.42, f: 6, r: [0.4, 0.6, 0.2], h: -0.3 },
+      { p: [2.6, 2.4, -0.6], s: 0.5, f: 2, r: [0.8, 0.2, 0.5], h: 0.35 },
+      { p: [2.85, -0.5, 0.4], s: 0.26, f: 7, r: [0.2, 0.9, 0.1], h: -0.6 },
+      { p: [-2.8, -1.5, 0.2], s: 0.36, f: 8, r: [0.6, 0.3, 0.7], h: -1.0 },
+      { p: [-1.9, -2.6, -1.6], s: 0.22, f: 3, r: [0.1, 0.4, 0.9], h: -0.3 },
+      { p: [2.1, -2.5, -1.2], s: 0.3, f: 5, r: [0.5, 0.5, 0.3], h: 0.15 },
     ],
     [],
   );
+  // each satellite gets its own colour family from the cube's palette
+  const materials = useMemo(
+    () =>
+      items.map((it, i) =>
+        createGlassMaterial({
+          colors: FAMILIES[it.f],
+          dir: DIRS[i % DIRS.length],
+          half: [it.s / 2, it.s / 2, it.s / 2],
+          y: it.h,
+          yScale: 1.1 / it.s,
+          seed: i * 0.37,
+          glow: 0.6,
+          transparent: true,
+          opacity: 0.9,
+        }),
+      ),
+    [items],
+  );
+  useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
   const group = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
     group.current?.children.forEach((c, i) => {
@@ -252,10 +307,8 @@ function Satellites() {
     <group ref={group}>
       {items.map((it, i) => (
         <Float key={i} speed={1.2 + i * 0.15} rotationIntensity={0.4} floatIntensity={0.9}>
-          <mesh position={it.p as [number, number, number]} rotation={it.r as [number, number, number]}>
+          <mesh position={it.p as [number, number, number]} rotation={it.r as [number, number, number]} material={materials[i]}>
             <boxGeometry args={[it.s, it.s, it.s]} />
-            <meshPhysicalMaterial color={it.c} emissive={it.c} emissiveIntensity={0.25} roughness={0.25} clearcoat={1} transparent opacity={0.88} />
-            <Edges color="#FFF0F6" transparent opacity={0.5} />
           </mesh>
         </Float>
       ))}
@@ -342,16 +395,20 @@ export default function CubeScene() {
         aria-label="Interactive 3D PIVOT cube. Drag to spin."
         role="img"
       >
-        <ambientLight intensity={0.35} />
-        <directionalLight position={[4, 6, 5]} intensity={1.5} color="#FFF1DE" />
-        <directionalLight position={[-6, -2, -4]} intensity={2.2} color="#5B8CFF" />
-        <pointLight position={[0, 0, 0]} intensity={6} distance={6} color="#FFB37A" />
-        <pointLight position={[-4, 3, 2]} intensity={14} distance={12} color="#F2C4FF" />
-        <Environment resolution={128}>
-          <Lightformer form="rect" intensity={1.6} position={[0, 5, 2]} scale={[10, 3, 1]} color="#FFF4E8" />
-          <Lightformer form="rect" intensity={2.5} position={[-5, 0, 2]} scale={[2, 8, 1]} color="#5B8CFF" />
-          <Lightformer form="rect" intensity={2} position={[5, -1, 1]} scale={[2, 8, 1]} color="#1CD8FF" />
-          <Lightformer form="ring" intensity={2} position={[0, 0, -6]} scale={6} color="#F2C4FF" />
+        {/* the cube mostly lights itself (see glassMaterial); these only shape the faces and feed clearcoat */}
+        <ambientLight intensity={0.25} />
+        <directionalLight position={[3, 7, 4]} intensity={1.1} color="#FFF4E6" />
+        <directionalLight position={[5, 3, -4]} intensity={1.4} color="#FFE3F4" />
+        <directionalLight position={[-6, -3, 2]} intensity={0.5} color="#6E8BFF" />
+        <Environment resolution={256}>
+          {/* key: big soft warm-white softbox overhead */}
+          <Lightformer form="rect" intensity={1.4} position={[0, 6, 1]} rotation-x={Math.PI / 2} scale={[8, 6, 1]} color="#FFF3E6" />
+          {/* the posters' backlight flare, upper right behind the cube */}
+          <Lightformer form="circle" intensity={4} position={[4, 4, -4]} scale={3} color="#FFFFFF" />
+          {/* cool blue / cyan wrap from the background swirl */}
+          <Lightformer form="rect" intensity={1.2} position={[-6, 0, 1]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} color="#4F7BFF" />
+          <Lightformer form="rect" intensity={0.9} position={[6, -2, 2]} rotation-y={-Math.PI / 2} scale={[6, 2, 1]} color="#2FD3FF" />
+          <Lightformer form="ring" intensity={1.2} position={[0, 0, -7]} scale={7} color="#E2C6FF" />
         </Environment>
         <Controls shared={shared} />
         <PivotCube shared={shared} />
