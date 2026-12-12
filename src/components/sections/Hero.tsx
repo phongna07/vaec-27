@@ -45,14 +45,10 @@ export function Hero() {
           </div>
           <p className="sr-only">{hero.presenter}</p>
 
-          <h1 className="hero-enter chroma font-display font-extrabold tracking-[-0.035em]" style={{ animationDelay: "0.06s" }}>
-            <span className="block text-[clamp(38px,4.6vw,68px)] leading-[1.02]">{hero.titleTop}</span>
-            <span className="mt-1 block text-[clamp(20px,2.7vw,40px)] leading-[1.1] tracking-[-0.02em]">{hero.titleBottom}</span>
+          <h1 className="hero-enter font-display" style={{ animationDelay: "0.06s" }}>
+            <span className="chroma block text-[clamp(48px,6.6vw,84px)] leading-[0.95] font-extrabold tracking-[-0.04em]">{hero.title}</span>
+            <span className="mt-4 block max-w-[24ch] text-[clamp(19px,2vw,26px)] leading-[1.2] font-semibold tracking-[-0.015em] text-lavender">{hero.fullName}</span>
           </h1>
-
-          <p className="hero-enter mt-5 font-display text-[clamp(20px,2.2vw,28px)] font-light text-lavender italic" style={{ animationDelay: "0.14s" }}>
-            {hero.tagline}
-          </p>
 
           <p className="hero-enter pivot-word mt-6 w-full max-w-[520px]" style={{ animationDelay: "0.2s" }} aria-label="Theme: PIVOT">
             {hero.theme}
@@ -71,9 +67,6 @@ export function Hero() {
             </a>
             <a className="btn btn-ghost" href="#rules">
               Read the Rules
-            </a>
-            <a className="btn btn-ghost" href={links.booklet} target="_blank" rel="noopener">
-              Read the Booklet
             </a>
           </div>
 

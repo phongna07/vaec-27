@@ -22,21 +22,17 @@ export function Footer() {
           </a>
         </div>
 
-        <div className="grid gap-10 pt-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_0.8fr]" data-reveal="blocks">
-          <div>
-            <div className="flex items-center gap-4">
+        <div className="grid gap-10 pt-12 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_auto] lg:gap-16" data-reveal="blocks">
+          <div className="sm:max-lg:col-span-2">
+            <h3 className="font-display text-[16px] font-bold tracking-wide text-[#ffb4b8]">Organized by</h3>
+            <div className="mt-5 flex items-center gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={asset("/brand/vinnovation.svg")} alt="Vinnovation" width={445} height={93} className="h-6 w-auto" loading="lazy" />
               <span className="h-8 w-px bg-white/25" aria-hidden />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={asset("/brand/vinuniversity.svg")} alt="VinUniversity" width={175} height={108} className="h-10 w-auto" loading="lazy" />
             </div>
-            <p className="mt-5 max-w-[34ch] text-[15px] text-mist">VinUniversity Asian Entrepreneurship Competition 2027. Pivot the venture, brighten the future.</p>
-          </div>
-
-          <div>
-            <h3 className="font-display text-[16px] font-bold tracking-wide text-[#ffb4b8]">Organized by</h3>
-            <ul className="mt-4 grid gap-2 text-[15px] text-mist">
+            <ul className="mt-5 grid gap-2 text-[15px] text-mist">
               {footer.organizedBy.map((o) => (
                 <li key={o}>{o}</li>
               ))}

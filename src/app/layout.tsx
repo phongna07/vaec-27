@@ -6,9 +6,9 @@ const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"] });
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "vietnamese"] });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-const title = "VAEC 2027 · VinUniversity Asian Entrepreneurship Competition";
+const title = "VAEC 2027 · VinUniversity Asian High School Entrepreneurship Competition";
 const description =
-  "Pivot the venture, brighten the future. A free entrepreneurship learning and pitching competition for high school students from Grade 9 upward across Vietnam and the Asia-Pacific. Finals at VinUniversity, April 10, 2027.";
+  "Start early. Think big. Build real. A free entrepreneurship learning and pitching competition for high school students from Grade 9 upward across Vietnam and the Asia-Pacific. Finals at VinUniversity, April 10, 2027.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

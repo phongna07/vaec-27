@@ -16,7 +16,7 @@ export function Timeline() {
   const today = useSyncExternalStore(noop, todayVN, () => null);
 
   return (
-    <ol className="relative mt-10 grid gap-0 pl-0" data-timeline>
+    <ol className="relative mt-6 grid gap-0 pl-0" data-timeline>
       {/* track + scroll-scrubbed progress */}
       <span aria-hidden className="absolute top-2 bottom-2 left-[11px] w-[2px] rounded bg-white/10 md:left-[251px]" />
       <span aria-hidden data-timeline-bar className="absolute top-2 bottom-2 left-[11px] w-[2px] origin-top rounded md:left-[251px]" style={{ background: "linear-gradient(180deg,#ffc63a,#ff8a3d,#ff2e3b)" }} />

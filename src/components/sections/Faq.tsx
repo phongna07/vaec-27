@@ -39,7 +39,9 @@ export function Faq() {
               className={`grid transition-[grid-template-rows,opacity] duration-400 ease-[cubic-bezier(.2,.8,.2,1)] ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
             >
               <div className="overflow-hidden">
-                <p className="pb-5 text-mist">{f.a}</p>
+                <p className="pb-5 text-mist">
+                  {f.a} {f.tba && <span className="tba">To be announced</span>}
+                </p>
               </div>
             </div>
           </div>

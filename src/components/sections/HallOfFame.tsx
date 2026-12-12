@@ -9,7 +9,6 @@ const MEDAL: Record<string, [string, string]> = {
   gold: ["medal-gold", "1"],
   silver: ["medal-silver", "2"],
   bronze: ["medal-bronze", "3"],
-  rose: ["medal-rose", "♥"],
 };
 
 export function HallOfFame() {
@@ -96,7 +95,7 @@ export function HallOfFame() {
         </div>
 
         <div id="hof-panel" role="tabpanel" aria-labelledby={`hof-tab-${year}`} ref={panel} className="mt-8" data-reveal="up">
-          <div className="grid items-center gap-6 tab:grid-cols-2">
+          <div className="grid gap-6 tab:grid-cols-2">
             {/* recap video — iframe loads only after click */}
             <div className="relative aspect-video overflow-hidden rounded-[22px] border-2 border-[rgba(246,196,69,.6)] shadow-[0_0_40px_rgba(246,196,69,.18)]">
               {playing === year && data.video.youtubeId ? (
@@ -135,13 +134,13 @@ export function HallOfFame() {
               )}
             </div>
 
-            <ul className="grid gap-3">
+            <ul className="grid gap-3 tab:grid-rows-3">
               {data.winners.map((w) => {
                 const [cls, label] = MEDAL[w.medal];
                 return (
                   <li
                     key={w.place}
-                    className="grid grid-cols-[52px_1fr] items-center gap-4 rounded-2xl border border-[rgba(246,196,69,.35)] bg-white/[.03] px-4 py-3 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-hof hover:shadow-[0_0_26px_rgba(246,196,69,.35)]"
+                    className="grid grid-cols-[52px_1fr] items-center gap-4 rounded-2xl border border-[rgba(246,196,69,.35)] bg-white/[.03] px-4 py-3.5 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-hof hover:shadow-[0_0_26px_rgba(246,196,69,.35)]"
                   >
                     {w.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -166,22 +165,16 @@ export function HallOfFame() {
             </ul>
           </div>
 
-          <p className="mt-6 text-[15px] text-[#e8d9a8]">{data.facts}</p>
-
-          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {(data.photos.length ? data.photos : Array.from({ length: 4 }, () => null)).map((ph, i) =>
-              ph ? (
+          {data.photos.length > 0 && (
+            <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+              {data.photos.map((ph, i) => (
                 <button key={ph.src} type="button" onClick={() => setLightbox(i)} className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[rgba(246,196,69,.4)]" aria-label={`View larger: ${ph.alt}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={asset(ph.src)} alt={ph.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 </button>
-              ) : (
-                <div key={i} className="grid aspect-[4/3] place-items-center rounded-xl border border-dashed border-[rgba(246,196,69,.4)] text-[13px] text-[#bfb59a]" style={{ background: "repeating-linear-gradient(135deg,rgba(246,196,69,.06) 0 10px,transparent 10px 20px)" }}>
-                  Finals Day {year} photo
-                </div>
-              ),
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="mt-8" data-reveal="up">

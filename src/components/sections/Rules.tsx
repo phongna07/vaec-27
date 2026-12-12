@@ -32,35 +32,6 @@ export function Rules() {
                 </li>
               ))}
             </ol>
-            <dl className="glass mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 p-5 text-[15px]">
-              {rules.meta.map((m) => (
-                <div key={m.k} className="contents">
-                  <dt className="text-muted">{m.k}</dt>
-                  <dd className="m-0 font-semibold text-white">
-                    {m.k === "Submit via" && links.submit ? (
-                      <a href={links.submit} target="_blank" rel="noopener" className="text-peach">
-                        Submission form
-                      </a>
-                    ) : m.v ? (
-                      m.k === "Deadline" ? dates.round1DeadlineLabel : m.v
-                    ) : (
-                      <span className="tba">To be announced</span>
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a className="btn btn-primary" href={links.booklet} target="_blank" rel="noopener">
-                Read the Booklet <External />
-              </a>
-              <a className="btn btn-ghost" href={links.examples} target="_blank" rel="noopener">
-                See past examples
-              </a>
-              <a className="btn btn-ghost" href={links.guide} target="_blank" rel="noopener">
-                Watch the guide
-              </a>
-            </div>
           </div>
 
           {/* judging criteria */}
@@ -89,38 +60,73 @@ export function Rules() {
           </div>
         </div>
 
-        {/* prize tiers */}
+        {/* submission details + resources */}
+        <div className="glass edge mt-12 p-6 sm:p-8" data-reveal="up">
+          <dl className="m-0 flex flex-wrap gap-x-12 gap-y-5">
+            {rules.meta.map((m) => (
+              <div key={m.k}>
+                <dt className="text-[13px] font-semibold tracking-[0.08em] text-muted uppercase">{m.k}</dt>
+                <dd className="m-0 mt-1.5 text-[15px] font-semibold text-white">
+                  {m.k === "Submit via" && links.submit ? (
+                    <a href={links.submit} target="_blank" rel="noopener" className="text-peach">
+                      Submission form
+                    </a>
+                  ) : m.v ? (
+                    m.k === "Deadline" ? dates.round1DeadlineLabel : m.v
+                  ) : (
+                    <span className="tba">To be announced</span>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-6 flex flex-wrap gap-3 border-t border-[var(--line)] pt-6">
+            <a className="btn btn-primary" href={links.booklet} target="_blank" rel="noopener">
+              Read the Booklet <External />
+            </a>
+            <a className="btn btn-ghost" href={links.examples} target="_blank" rel="noopener">
+              See past examples
+            </a>
+            <a className="btn btn-ghost" href={links.guide} target="_blank" rel="noopener">
+              Watch the guide
+            </a>
+          </div>
+        </div>
+
+        {/* prizes & benefits */}
         <div className="mt-24">
           <p className="kicker" data-reveal="up">
-            The further you go, the more you get
+            What you get
           </p>
           <h3 className="font-display text-[clamp(28px,3.4vw,42px)] font-extrabold" data-reveal="split">
             Prizes &amp; benefits
           </h3>
-          <p className="mt-3 text-mist" data-reveal="up">
-            Every tier includes everything in the tiers before it.
-          </p>
-          <div className="mt-10 grid items-end gap-4 md:grid-cols-3" data-reveal="blocks">
-            {rules.tiers.map((t, i) => (
-              <article
-                key={t.label}
-                className={`relative overflow-hidden rounded-[24px] p-7 ${
-                  i === 0 ? "glass md:min-h-[240px]" : i === 1 ? "glass edge md:min-h-[300px]" : "md:min-h-[370px]"
-                }`}
-                style={i === 2 ? { background: "linear-gradient(160deg,#ff8a3d 0%,#e5232f 55%,#8a1240 100%)", boxShadow: "0 30px 70px -30px rgba(255,80,50,.75)" } : undefined}
-              >
-                {i === 2 && <span aria-hidden className="blob -top-20 -right-10 h-56 w-56 bg-[#ffe08a] opacity-40" />}
-                <span className={`relative inline-block rounded-full px-3.5 py-1 font-display text-[13px] font-extrabold ${i === 2 ? "bg-white text-red" : i === 1 ? "bg-electric text-white" : "bg-white/10 text-lavender"}`}>{t.label}</span>
-                <h4 className="relative mt-4 font-display text-[22px] font-bold">{t.title}</h4>
-                <ul className="relative mt-4 grid gap-2.5">
-                  {t.items.map((it) => (
-                    <li key={it.b} className={`flex flex-wrap items-center gap-x-1.5 gap-y-1 ${i === 2 ? "text-white" : "text-mist"}`}>
-                      <b className="text-white">{it.b}</b> {it.t} {it.tba && <span className={`tba ${i === 2 ? "!border-white/40 !bg-white/15 !text-white" : ""}`}>{it.tba}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-6" data-reveal="blocks">
+            {rules.prizes.map((p, i) => {
+              const hot = p.title === "Cash prizes";
+              return (
+                <article
+                  key={p.title}
+                  className={`group relative overflow-hidden rounded-[22px] p-7 ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${
+                    hot ? "" : "glass glass-hover"
+                  } ${i === rules.prizes.length - 1 && rules.prizes.length % 2 ? "sm:max-lg:col-span-2" : ""}`}
+                  style={hot ? { background: "linear-gradient(160deg,#ff8a3d 0%,#e5232f 55%,#8a1240 100%)", boxShadow: "0 30px 70px -30px rgba(255,80,50,.75)" } : undefined}
+                >
+                  {hot && <span aria-hidden className="blob -top-20 -right-10 h-56 w-56 bg-[#ffe08a] opacity-40" />}
+                  <span
+                    aria-hidden
+                    className={`absolute -right-1 -bottom-7 font-display text-[104px] leading-none font-extrabold select-none transition-colors duration-500 ${
+                      hot ? "text-white/15" : "text-white/[.05] group-hover:text-white/[.09]"
+                    }`}
+                  >
+                    0{i + 1}
+                  </span>
+                  <h4 className="relative font-display text-[22px] font-bold">{p.title}</h4>
+                  <p className={`relative mt-2.5 max-w-[46ch] text-[15.5px] ${hot ? "text-white/90" : "text-mist"}`}>{p.text}</p>
+                  {p.tba && <span className={`tba relative mt-4 ${hot ? "!border-white/40 !bg-white/15 !text-white" : ""}`}>{p.tba}</span>}
+                </article>
+              );
+            })}
           </div>
         </div>
 

@@ -12,7 +12,6 @@ const SPY: Record<string, string> = {
   register: "home",
   achievements: "home",
   "hall-of-fame": "home",
-  why: "home",
   overview: "overview",
   rules: "rules",
   judges: "judges",

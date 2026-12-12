@@ -22,19 +22,17 @@ function Avatar({ p, size = 96 }: { p: Person; size?: number }) {
   );
 }
 
-function Card({ p, kind, onOpen, wide }: { p: Person; kind: string; onOpen: (p: Person, kind: string, el: HTMLButtonElement) => void; wide?: boolean }) {
+function Card({ p, kind, onOpen }: { p: Person; kind: string; onOpen: (p: Person, kind: string, el: HTMLButtonElement) => void }) {
   return (
     <button
       type="button"
       onClick={(e) => onOpen(p, kind, e.currentTarget)}
-      className={`glass group relative w-full cursor-pointer p-6 text-inherit transition-[transform,border-color,box-shadow] duration-300 hover:z-10 hover:-translate-y-1 hover:border-[rgba(182,178,255,.5)] hover:shadow-[0_24px_60px_-24px_rgba(45,91,255,.7)] focus-visible:-translate-y-1 ${
-        wide ? "grid grid-cols-[96px_1fr] items-center gap-5 text-left" : "flex flex-col items-center text-center"
-      }`}
+      className={`glass group relative w-full cursor-pointer px-3 py-5 text-inherit sm:p-6 transition-[transform,border-color,box-shadow] duration-300 hover:z-10 hover:-translate-y-1 hover:border-[rgba(182,178,255,.5)] hover:shadow-[0_24px_60px_-24px_rgba(45,91,255,.7)] focus-visible:-translate-y-1 flex flex-col items-center text-center`}
     >
       <Avatar p={p} />
-      <div className={wide ? "" : "mt-4"}>
-        <b className="block font-display text-[18px] font-bold text-white">{p.name ?? "To be announced"}</b>
-        <span className="mt-1 block text-[14px] text-mist">{p.title}</span>
+      <div className="mt-4">
+        <b className="block font-display text-[16px] font-bold text-white sm:text-[18px]">{p.name ?? "To be announced"}</b>
+        <span className="mt-1 block text-[13px] text-mist sm:text-[14px]">{p.title}</span>
         <span className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-peach opacity-80 transition-opacity group-hover:opacity-100">View profile →</span>
       </div>
     </button>
@@ -83,23 +81,23 @@ export function People() {
           </p>
         </div>
 
-        <h3 className="mt-14 mb-5 font-display text-[26px] font-bold" data-reveal="up">
-          Mentors
-        </h3>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-reveal="blocks">
-          {people.mentors.map((p, i) => (
-            <Card key={i} p={p} kind="Mentor" onOpen={open} />
-          ))}
-        </div>
-
-        <h3 className="mt-14 mb-5 font-display text-[26px] font-bold" data-reveal="up">
-          Judges
-        </h3>
-        <div className="grid gap-4 md:grid-cols-2" data-reveal="blocks">
-          {people.judges.map((p, i) => (
-            <Card key={i} p={p} kind="Judge" onOpen={open} wide />
-          ))}
-        </div>
+        {(
+          [
+            ["Judges", "Judge", people.judges],
+            ["Mentors", "Mentor", people.mentors],
+          ] as const
+        ).map(([heading, kind, list]) => (
+          <div key={heading}>
+            <h3 className="mt-14 mb-5 font-display text-[26px] font-bold" data-reveal="up">
+              {heading}
+            </h3>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-reveal="blocks">
+              {list.map((p, i) => (
+                <Card key={i} p={p} kind={kind} onOpen={open} />
+              ))}
+            </div>
+          </div>
+        ))}
 
         <p className="glass mt-10 px-6 py-5 text-mist" data-reveal="up">
           Our 2027 judges and mentors will be announced soon. Follow our{" "}

@@ -9,7 +9,6 @@ import { Register } from "@/components/sections/Register";
 import { RouteMap } from "@/components/sections/RouteMap";
 import { Rules } from "@/components/sections/Rules";
 import { Stats } from "@/components/sections/Stats";
-import { WhyJoin } from "@/components/sections/WhyJoin";
 
 export default function Home() {
   return (
@@ -24,7 +23,6 @@ export default function Home() {
         <Register />
         <Stats />
         <HallOfFame />
-        <WhyJoin />
         <Overview />
         <Rules />
         <People />

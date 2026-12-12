@@ -19,7 +19,7 @@ export function RouteMap() {
             id="routes-title"
             kicker="One stage for Asia"
             title="From across Asia to Hanoi"
-            lead="Round 1 is fully online, so teams can join from anywhere in Vietnam and the Asia-Pacific. The Top 15 finalists come together for a live pitch on Finals Day at VinUniversity."
+            lead="Round 1 is fully online, so teams can join from anywhere in Vietnam and the Asia-Pacific. The Top 10 finalists come together for a live pitch on Finals Day at VinUniversity."
           />
           <div className="mt-8 grid grid-cols-3 gap-3" data-reveal="blocks">
             {[

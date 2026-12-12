@@ -501,10 +501,6 @@ a {
 .medal-bronze {
   background: radial-gradient(circle at 30% 30%, #ffd9b3, #d98b4a 45%, #8a4a1c);
 }
-.medal-rose {
-  background: radial-gradient(circle at 30% 30%, #ffc2d6, #e5487a 45%, #8a1c45);
-  box-shadow: 0 0 16px rgba(229, 72, 122, 0.6);
-}
 
 /* hollow stat numerals */
 .stat-num {
