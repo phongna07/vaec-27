@@ -74,7 +74,7 @@ export function Countdown() {
       </div>
       <div className="grid grid-cols-4 gap-2" role="timer" aria-live="off">
         {tiles.map(([v, l]) => (
-          <div key={l} className="rounded-xl bg-white px-1 py-2.5 text-center text-indigo-900 shadow-[0_8px_24px_-12px_rgba(255,179,122,0.8)]">
+          <div key={l} className="rounded-xl bg-white px-1 py-2.5 text-center text-indigo-900 shadow-[0_8px_24px_-12px_rgba(255,179,122,0.8)] [contain:layout_style]">
             <b key={v} className="block font-display text-[clamp(26px,3vw,36px)] leading-none font-extrabold tabular-nums [animation:tick_.45s_cubic-bezier(.2,.8,.2,1)]">
               {v}
             </b>

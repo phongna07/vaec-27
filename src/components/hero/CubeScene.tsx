@@ -255,7 +255,7 @@ function buildStudioEnvironment(renderer: WebGLRenderer) {
   addLightformer(new RingGeometry(0.25, 0.5, 24), "#E2C6FF", 1.2, [0, 0, -7], [7, 7, 7]);
 
   const pmrem = new PMREMGenerator(renderer);
-  const envRT = pmrem.fromScene(envScene, 0, 0.1, 100, { size: 128 });
+  const envRT = pmrem.fromScene(envScene, 0, 0.1, 100, { size: 64 });
   pmrem.dispose();
   disposableGeoms.forEach((g) => g.dispose());
   disposableMats.forEach((m) => m.dispose());
@@ -284,13 +284,15 @@ export default function CubeScene({ onReady }: { onReady?: () => void }) {
         renderer = new WebGLRenderer({
           antialias: true,
           alpha: true,
+          stencil: false,
           powerPreference: "high-performance",
         });
       } catch {
         return;
       }
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const isMobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
       renderer.setPixelRatio(dpr);
       renderer.toneMapping = NeutralToneMapping;
 
@@ -308,12 +310,18 @@ export default function CubeScene({ onReady }: { onReady?: () => void }) {
       const camera = new PerspectiveCamera(36, 1, 0.1, 100);
       camera.position.set(0, 0, 10.5);
 
+      let lastW = 0;
+      let lastH = 0;
       const setCanvasSize = () => {
         const w = wrap.clientWidth || 1;
         const h = wrap.clientHeight || 1;
+        if (w === lastW && h === lastH) return false;
+        lastW = w;
+        lastH = h;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
+        return true;
       };
       setCanvasSize();
 
@@ -345,17 +353,33 @@ export default function CubeScene({ onReady }: { onReady?: () => void }) {
       const layerMeshes: InstancedMesh[] = [];
       const dummy = new Object3D();
 
+      // Direct scale+translation matrix writes (slabs never rotate independently)
       const updateLayerMatrices = (explode: number) => {
+        const xyScale = 1 + explode * 0.55;
+        const yScale = 1 + explode * 0.9;
         for (let l = 0; l < 3; l++) {
           const blocks = layerData[l];
           const mesh = layerMeshes[l];
+          const arr = mesh.instanceMatrix.array as Float32Array;
           for (let i = 0; i < blocks.length; i++) {
             const b = blocks[i];
-            dummy.position.set(b.px * (1 + explode * 0.55), b.py * (1 + explode * 0.9), b.pz * (1 + explode * 0.55));
-            dummy.rotation.set(0, 0, 0);
-            dummy.scale.set(b.sx, b.sy, b.sz);
-            dummy.updateMatrix();
-            mesh.setMatrixAt(i, dummy.matrix);
+            const o = i * 16;
+            arr[o] = b.sx;
+            arr[o + 1] = 0;
+            arr[o + 2] = 0;
+            arr[o + 3] = 0;
+            arr[o + 4] = 0;
+            arr[o + 5] = b.sy;
+            arr[o + 6] = 0;
+            arr[o + 7] = 0;
+            arr[o + 8] = 0;
+            arr[o + 9] = 0;
+            arr[o + 10] = b.sz;
+            arr[o + 11] = 0;
+            arr[o + 12] = b.px * xyScale;
+            arr[o + 13] = b.py * yScale;
+            arr[o + 14] = b.pz * xyScale;
+            arr[o + 15] = 1;
           }
           mesh.instanceMatrix.needsUpdate = true;
         }
@@ -437,74 +461,24 @@ export default function CubeScene({ onReady }: { onReady?: () => void }) {
       let explode = 0;
       let lastExplode = 0;
 
+      // Pause rendering completely when scrolled offscreen or tab is hidden
+      let inView = true;
+      let tabVisible = !document.hidden;
+      let compiled = false;
+      let lastTime = performance.now();
+      let elapsed = 0;
+
       // Cached layout dimensions (zero forced reflows inside rAF)
       let winW = window.innerWidth || 1;
       let winH = window.innerHeight || 1;
       const heroEl = document.getElementById("home");
       let heroHeight = heroEl?.offsetHeight || winH;
 
-      const onWinResize = () => {
-        winW = window.innerWidth || 1;
-        winH = window.innerHeight || 1;
-      };
-      window.addEventListener("resize", onWinResize, { passive: true });
-
-      const ro = new ResizeObserver(() => {
-        setCanvasSize();
-        if (heroEl) heroHeight = heroEl.offsetHeight || winH;
-      });
-      ro.observe(wrap);
-      if (heroEl) ro.observe(heroEl);
-
-      // Pointer controls
-      const onPointerMove = (e: PointerEvent) => {
-        if (e.pointerType === "mouse") {
-          pointer.x = (e.clientX / winW) * 2 - 1;
-          pointer.y = (e.clientY / winH) * 2 - 1;
-        }
-        if (!dragging) return;
-        const dx = e.clientX - lastPointer.x;
-        const dy = e.clientY - lastPointer.y;
-        spin.y += dx * 0.009;
-        spin.x += dy * 0.006;
-        vel.y = dx * 0.009;
-        vel.x = dy * 0.004;
-        lastPointer = { x: e.clientX, y: e.clientY, t: performance.now() };
-      };
-
-      const onPointerDown = (e: PointerEvent) => {
-        dragging = true;
-        vel.x = vel.y = 0;
-        lastPointer = { x: e.clientX, y: e.clientY, t: performance.now() };
-        canvas.setPointerCapture(e.pointerId);
-        canvas.style.cursor = "grabbing";
-      };
-
-      const onPointerUp = (e: PointerEvent) => {
-        if (!dragging) return;
-        dragging = false;
-        if (performance.now() - lastPointer.t > 80) vel.x = vel.y = 0;
-        if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
-        canvas.style.cursor = "grab";
-      };
-
-      window.addEventListener("pointermove", onPointerMove, { passive: true });
-      canvas.addEventListener("pointerdown", onPointerDown);
-      canvas.addEventListener("pointerup", onPointerUp);
-      canvas.addEventListener("pointercancel", onPointerUp);
-
-      // Pause rendering completely when scrolled offscreen or tab is hidden
-      let inView = true;
-      let tabVisible = !document.hidden;
-      let lastTime = performance.now();
-      let elapsed = 0;
-
       const step = (now: number) => {
-        if (disposed || !inView || !tabVisible) {
+        if (disposed || !inView || !tabVisible || !compiled) {
           rafId = 0;
           return;
         }
-        rafId = requestAnimationFrame(step);
 
         const dtRaw = (now - lastTime) * 0.001;
         lastTime = now;
@@ -558,21 +532,108 @@ export default function CubeScene({ onReady }: { onReady?: () => void }) {
               nextTwist = 2.4 + Math.random() * 1.6;
             }
           }
+          updateSatellites(elapsed, dt, false);
         }
 
-        updateSatellites(elapsed, dt, reduced);
         renderer.render(scene, camera);
+
+        // In reduced-motion mode, stop the loop once interaction & scroll inertia settle
+        if (
+          reduced &&
+          !dragging &&
+          Math.abs(vel.x) < 1e-4 &&
+          Math.abs(vel.y) < 1e-4 &&
+          Math.abs(spin.x) < 1e-4 &&
+          Math.abs(pointer.y * 0.32 - tilt.x) < 1e-4 &&
+          Math.abs(pointer.x * 0.55 - tilt.y) < 1e-4 &&
+          Math.abs(p - explode) < 2e-4
+        ) {
+          rafId = 0;
+          return;
+        }
+
+        rafId = requestAnimationFrame(step);
+      };
+
+      const wakeLoop = () => {
+        if (compiled && inView && tabVisible && !rafId && !disposed) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(step);
+        }
       };
 
       const syncLoop = () => {
-        if (inView && tabVisible && !rafId && !disposed) {
-          lastTime = performance.now();
-          rafId = requestAnimationFrame(step);
+        if (compiled && inView && tabVisible && !rafId && !disposed) {
+          if (!reduced) {
+            lastTime = performance.now();
+            rafId = requestAnimationFrame(step);
+          }
         } else if ((!inView || !tabVisible) && rafId) {
           cancelAnimationFrame(rafId);
           rafId = 0;
         }
       };
+
+      const onWinResize = () => {
+        winW = window.innerWidth || 1;
+        winH = window.innerHeight || 1;
+      };
+      window.addEventListener("resize", onWinResize, { passive: true });
+
+      const ro = new ResizeObserver(() => {
+        const resized = setCanvasSize();
+        if (heroEl) heroHeight = heroEl.offsetHeight || winH;
+        if (resized && reduced && compiled && inView) renderer.render(scene, camera);
+      });
+      ro.observe(wrap);
+      if (heroEl) ro.observe(heroEl);
+
+      // Pointer controls
+      const onPointerMove = (e: PointerEvent) => {
+        if (!inView && !dragging) return;
+        if (e.pointerType === "mouse") {
+          pointer.x = (e.clientX / winW) * 2 - 1;
+          pointer.y = (e.clientY / winH) * 2 - 1;
+          if (reduced) wakeLoop();
+        }
+        if (!dragging) return;
+        const dx = e.clientX - lastPointer.x;
+        const dy = e.clientY - lastPointer.y;
+        spin.y += dx * 0.009;
+        spin.x += dy * 0.006;
+        vel.y = dx * 0.009;
+        vel.x = dy * 0.004;
+        lastPointer = { x: e.clientX, y: e.clientY, t: performance.now() };
+        if (reduced) wakeLoop();
+      };
+
+      const onPointerDown = (e: PointerEvent) => {
+        dragging = true;
+        vel.x = vel.y = 0;
+        lastPointer = { x: e.clientX, y: e.clientY, t: performance.now() };
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = "grabbing";
+        if (reduced) wakeLoop();
+      };
+
+      const onPointerUp = (e: PointerEvent) => {
+        if (!dragging) return;
+        dragging = false;
+        if (performance.now() - lastPointer.t > 80) vel.x = vel.y = 0;
+        if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+        canvas.style.cursor = "grab";
+        if (reduced) wakeLoop();
+      };
+
+      const onReducedScroll = () => {
+        if (inView) wakeLoop();
+      };
+
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      canvas.addEventListener("pointerdown", onPointerDown);
+      canvas.addEventListener("pointerup", onPointerUp);
+      canvas.addEventListener("pointercancel", onPointerUp);
+      if (reduced) window.addEventListener("scroll", onReducedScroll, { passive: true });
 
       const io = new IntersectionObserver(
         ([entry]) => {
@@ -589,14 +650,7 @@ export default function CubeScene({ onReady }: { onReady?: () => void }) {
       };
       document.addEventListener("visibilitychange", onVisibility);
 
-      // Render initial frame cleanly before revealing canvas
-      outer.rotation.set(0.52, -0.78, 0.06);
-      updateSatellites(0, 0, reduced);
-      renderer.render(scene, camera);
-      setReady(true);
-      onReady?.();
-      syncLoop();
-
+      // Register cleanup immediately so unmount during async shader compile disposes cleanly
       cleanupRuntime = () => {
         if (rafId) cancelAnimationFrame(rafId);
         io.disconnect();
@@ -604,6 +658,7 @@ export default function CubeScene({ onReady }: { onReady?: () => void }) {
         document.removeEventListener("visibilitychange", onVisibility);
         window.removeEventListener("resize", onWinResize);
         window.removeEventListener("pointermove", onPointerMove);
+        if (reduced) window.removeEventListener("scroll", onReducedScroll);
         canvas.removeEventListener("pointerdown", onPointerDown);
         canvas.removeEventListener("pointerup", onPointerUp);
         canvas.removeEventListener("pointercancel", onPointerUp);
@@ -613,6 +668,28 @@ export default function CubeScene({ onReady }: { onReady?: () => void }) {
         renderer.dispose();
         if (canvas.parentNode === wrap) wrap.removeChild(canvas);
       };
+
+      // Set initial pose & compile shaders off the main thread via KHR_parallel_shader_compile
+      outer.rotation.set(0.52, -0.78, 0.06);
+      updateSatellites(0, 0, reduced);
+
+      const finishFirstFrame = () => {
+        if (disposed) return;
+        compiled = true;
+        renderer.render(scene, camera);
+        setReady(true);
+        onReady?.();
+        syncLoop();
+      };
+
+      if (typeof renderer.compileAsync === "function") {
+        renderer
+          .compileAsync(scene, camera)
+          .then(finishFirstFrame)
+          .catch(finishFirstFrame);
+      } else {
+        finishFirstFrame();
+      }
     });
 
     return () => {

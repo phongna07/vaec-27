@@ -96,7 +96,7 @@ vec3 gEmit = gBase * vParamsGrad.z * (gTop ? 1.15 : 1.12) + gRimCol * (gRim * 0.
 `;
 
 const FRAG_EMIT = /* glsl */ `
-float gFres = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
+float gFres = pow3(1.0 - saturate(dot(normal, normalize(vViewPosition))));
 totalEmissiveRadiance += gEmit + G_FRESNEL_COL * gFres * 0.35;
 `;
 
@@ -124,6 +124,6 @@ export function createInstancedGlassMaterial() {
       .replace("#include <color_fragment>", `#include <color_fragment>\n${FRAG_COLOR}`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>\n${FRAG_EMIT}`);
   };
-  material.customProgramCacheKey = () => "vaec-glass-instanced-v5";
+  material.customProgramCacheKey = () => "vaec-glass-instanced-v6";
   return material;
 }

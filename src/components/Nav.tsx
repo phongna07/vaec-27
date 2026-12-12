@@ -36,27 +36,34 @@ export function Nav() {
     });
     let maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     let wasScrolled = false;
+    let rafId = 0;
 
     const measure = () => {
       maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     };
-    const onScroll = () => {
-      if (bar.current) bar.current.style.transform = `scaleX(${maxScroll > 0 ? window.scrollY / maxScroll : 0})`;
-      const next = window.scrollY > 24;
+    const syncScroll = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      if (bar.current) bar.current.style.transform = `scaleX(${maxScroll > 0 ? y / maxScroll : 0})`;
+      const next = y > 24;
       if (next !== wasScrolled) {
         wasScrolled = next;
         setScrolled(next);
       }
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(syncScroll);
     };
     const ro = new ResizeObserver(() => {
       measure();
       onScroll();
     });
     ro.observe(document.documentElement);
-    onScroll();
+    syncScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure, { passive: true });
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
@@ -72,7 +79,7 @@ export function Nav() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background,box-shadow,border-color] duration-500 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 ${
         scrolled || open
           ? "border-b border-white/10 bg-[rgba(9,7,46,0.78)] shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
@@ -130,7 +137,7 @@ export function Nav() {
       <div
         ref={bar}
         aria-hidden
-        className="absolute bottom-[-1px] left-0 h-[2px] w-full origin-left"
+        className="absolute bottom-[-1px] left-0 h-[2px] w-full origin-left will-change-transform"
         style={{ background: "var(--warm)", transform: "scaleX(0)" }}
       />
     </header>

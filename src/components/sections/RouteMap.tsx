@@ -43,15 +43,24 @@ export function RouteMap() {
           data-map
           role="img"
           aria-label="Map of Asia with flight routes from Ho Chi Minh City, Da Nang, Bangkok, Kuala Lumpur, Singapore, Jakarta, Manila, Hong Kong, Taipei, Seoul and Tokyo converging on Hanoi, where the Finals take place at VinUniversity on April 10."
-          style={{
-            maskImage: "radial-gradient(75% 70% at 50% 50%, #000 62%, transparent 100%)",
-            WebkitMaskImage: "radial-gradient(75% 70% at 50% 50%, #000 62%, transparent 100%)",
-          }}
         >
           <div className="relative" style={{ aspectRatio: `${W} / ${H}` }}>
             {/* real Natural Earth land layer, generated at build time → /map/asia.svg */}
+            {/* Radial edge fade sits only on the static land image so animated SVG routes never re-composite the mask */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img data-land src={asset("/map/asia.svg")} alt="" width={W} height={H} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full" />
+            <img
+              data-land
+              src={asset("/map/asia.svg")}
+              alt=""
+              width={W}
+              height={H}
+              decoding="async"
+              className="absolute inset-0 h-full w-full"
+              style={{
+                maskImage: "radial-gradient(75% 70% at 50% 50%, #000 62%, transparent 100%)",
+                WebkitMaskImage: "radial-gradient(75% 70% at 50% 50%, #000 62%, transparent 100%)",
+              }}
+            />
             <svg data-map-svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
               <defs>
                 <linearGradient id="routeGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="0">

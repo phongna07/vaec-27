@@ -76,13 +76,14 @@ export function landSvg() {
 <defs>
 <pattern id="d" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.05" fill="#8FA6FF" fill-opacity=".55"/></pattern>
 <linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB37A" stop-opacity=".6"/><stop offset="1" stop-color="#FF2E3B" stop-opacity=".5"/></linearGradient>
-<filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <path id="l" d="${others}"/>
+<path id="vn" d="${vn}"/>
 </defs>
 <path d="${grat}" fill="none" stroke="#6F86FF" stroke-opacity=".09" stroke-width=".8"/>
 <use href="#l" fill="#18136a" fill-opacity=".55"/>
 <use href="#l" fill="url(#d)" stroke="#7F97FF" stroke-opacity=".38" stroke-width=".7" stroke-linejoin="round"/>
-<path d="${vn}" fill="url(#v)" stroke="#FFB37A" stroke-opacity=".95" stroke-width="1.4" stroke-linejoin="round" filter="url(#g)"/>
+<use href="#vn" fill="none" stroke="#FF8A3D" stroke-opacity=".26" stroke-width="7" stroke-linejoin="round"/>
+<use href="#vn" fill="url(#v)" stroke="#FFB37A" stroke-opacity=".95" stroke-width="1.4" stroke-linejoin="round"/>
 </svg>`;
 }
 

@@ -98,7 +98,6 @@ body {
   line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 ::selection {
   background: rgba(255, 138, 61, 0.45);
@@ -141,6 +140,10 @@ a {
   position: relative;
   padding-block: clamp(64px, 9vw, 128px);
   padding-inline: max(5vw, 16px);
+  contain: style;
+}
+.band > .wrap {
+  contain: layout style;
 }
 .h-section {
   font-size: clamp(32px, 4.4vw, 52px);
@@ -329,12 +332,12 @@ a {
 /* ------------------------------------------------------------------ */
 /* Surfaces                                                            */
 /* ------------------------------------------------------------------ */
+/* Frosted dark-indigo surface without per-card backdrop-filter GPU readbacks */
 .glass {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03));
+  background: linear-gradient(160deg, rgba(46, 44, 102, 0.48), rgba(22, 20, 68, 0.36));
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 .glass-hover {
   transition:
@@ -346,7 +349,9 @@ a {
 .glass-hover:hover {
   border-color: rgba(182, 178, 255, 0.42);
   transform: translateY(-4px);
-  box-shadow: 0 24px 50px -24px rgba(45, 91, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 50px -24px rgba(45, 91, 255, 0.55);
 }
 /* gradient hairline border */
 .edge {

@@ -7,6 +7,7 @@ import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 declare global {
   interface Window {
@@ -16,6 +17,7 @@ declare global {
 }
 
 const HEADER_OFFSET = -72;
+const NUM_FMT = new Intl.NumberFormat("en-US");
 
 /**
  * The one entrance motion used across the site: fade + slide up.
@@ -61,7 +63,7 @@ export default function MotionEngine() {
           }
         }
       },
-      { rootMargin: "120px 0px", threshold: 0 },
+      { rootMargin: "60px 0px", threshold: 0 },
     );
     document.querySelectorAll<HTMLElement>("[data-anim-scope]").forEach((el) => scopeIO.observe(el));
 
@@ -70,8 +72,8 @@ export default function MotionEngine() {
       (ctx) => {
         const { motion } = ctx.conditions as { motion: boolean };
 
-        /* --- Lenis smooth scroll (motion only) --- */
-        const lenis = motion ? new Lenis({ lerp: 0.11, smoothWheel: true, autoRaf: false }) : undefined;
+        /* --- Lenis smooth scroll (on-demand autoRaf sleeps at 0% CPU when idle) --- */
+        const lenis = motion ? new Lenis({ lerp: 0.11, smoothWheel: true, autoRaf: true }) : undefined;
 
         /* --- in-page anchors (works with or without Lenis) --- */
         const onClick = (e: MouseEvent) => {
@@ -95,9 +97,6 @@ export default function MotionEngine() {
         if (!lenis) return;
         window.__lenis = lenis;
         lenis.on("scroll", ScrollTrigger.update);
-        const raf = () => lenis.raf(performance.now());
-        gsap.ticker.add(raf);
-        gsap.ticker.lagSmoothing(500, 33);
 
         const once = (trigger: Element, start = "top 90%") => ({ trigger, start, once: true });
 
@@ -136,16 +135,23 @@ export default function MotionEngine() {
           );
         });
 
-        /* --- counters --- */
+        /* --- counters (only write DOM when rounded integer changes) --- */
         gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
           const end = Number(el.dataset.count);
           const obj = { v: 0 };
+          let last = -1;
           gsap.to(obj, {
             v: end,
             duration: 2,
             ease: "power3.out",
             scrollTrigger: once(el),
-            onUpdate: () => (el.textContent = Math.round(obj.v).toLocaleString("en-US")),
+            onUpdate: () => {
+              const cur = Math.round(obj.v);
+              if (cur !== last) {
+                last = cur;
+                el.textContent = NUM_FMT.format(cur);
+              }
+            },
           });
         });
 
@@ -187,13 +193,13 @@ export default function MotionEngine() {
           });
         });
 
-        /* --- route map (measure paths lazily right before animating in) --- */
+        /* --- route map (batch getTotalLength reads before writes to avoid forced reflows) --- */
         gsap.utils.toArray<HTMLElement>("[data-map]").forEach((el) => {
+          const base = Array.from(el.querySelectorAll<SVGPathElement>("[data-route]"));
+          const lengths = base.map((p) => p.getTotalLength());
           gsap.set(el, { opacity: 1 });
-          const base = el.querySelectorAll<SVGPathElement>("[data-route]");
-          base.forEach((p) => {
-            const len = p.getTotalLength();
-            gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+          base.forEach((p, i) => {
+            gsap.set(p, { strokeDasharray: lengths[i], strokeDashoffset: lengths[i] });
           });
           const tl = gsap.timeline({ scrollTrigger: once(el, "top 75%") });
           tl.from(el.querySelectorAll("[data-land]"), { opacity: 0, duration: 1.2, ease: "power2.out" })
@@ -204,9 +210,10 @@ export default function MotionEngine() {
             .to(el.querySelectorAll("[data-flow]"), { opacity: 1, duration: 0.8 }, "-=0.3");
         });
 
-        /* --- split headlines: run ONCE after fonts are ready (avoids double-split layout thrash & textShadow repaints) --- */
+        /* --- split headlines: split lazily as headings approach viewport, then revert once revealed --- */
         let alive = true;
-        const splits: SplitText[] = [];
+        const splits = new Set<SplitText>();
+        let splitIO: IntersectionObserver | null = null;
         let refreshTimer: ReturnType<typeof setTimeout> | null = null;
         const scheduleRefresh = () => {
           if (refreshTimer) clearTimeout(refreshTimer);
@@ -215,39 +222,57 @@ export default function MotionEngine() {
           }, 80);
         };
 
-        const initSplitHeadlines = () => {
+        const splitHeading = (el: HTMLElement) => {
           if (!alive) return;
           ctx.add(() => {
-            gsap.utils.toArray<HTMLElement>('[data-reveal="split"]').forEach((el) => {
-              gsap.set(el, { opacity: 1 });
-              const split = SplitText.create(el, {
-                type: "lines",
-                mask: "lines",
-                linesClass: "line",
-                autoSplit: true,
-                onSplit(self) {
-                  self.masks.forEach((m) => m.classList.add("line-mask"));
-                  return gsap.from(self.lines, {
-                    yPercent: 110,
-                    opacity: 0,
-                    duration: REVEAL.duration,
-                    ease: REVEAL.ease,
-                    stagger: REVEAL.stagger,
-                    delay: Number(el.dataset.delay || 0),
-                    scrollTrigger: once(el, "top 88%"),
-                  });
-                },
-              });
-              splits.push(split);
+            gsap.set(el, { opacity: 1 });
+            const split = SplitText.create(el, {
+              type: "lines",
+              mask: "lines",
+              linesClass: "line",
+            });
+            split.masks.forEach((m) => m.classList.add("line-mask"));
+            splits.add(split);
+            gsap.from(split.lines, {
+              yPercent: 110,
+              opacity: 0,
+              duration: REVEAL.duration,
+              ease: REVEAL.ease,
+              stagger: REVEAL.stagger,
+              delay: Number(el.dataset.delay || 0),
+              scrollTrigger: once(el, "top 88%"),
+              onComplete: () => {
+                if (alive && splits.has(split)) {
+                  split.revert();
+                  splits.delete(split);
+                }
+              },
             });
           });
-          scheduleRefresh();
+        };
+
+        const observeSplitHeadlines = () => {
+          if (!alive) return;
+          const headings = gsap.utils.toArray<HTMLElement>('[data-reveal="split"]');
+          if (!headings.length) return;
+          splitIO = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                const el = entry.target as HTMLElement;
+                splitIO?.unobserve(el);
+                splitHeading(el);
+              }
+            },
+            { rootMargin: "500px 0px", threshold: 0 },
+          );
+          headings.forEach((el) => splitIO!.observe(el));
         };
 
         if (document.fonts?.ready) {
-          document.fonts.ready.then(initSplitHeadlines);
+          document.fonts.ready.then(observeSplitHeadlines);
         } else {
-          initSplitHeadlines();
+          observeSplitHeadlines();
         }
         window.addEventListener("load", scheduleRefresh, { once: true });
 
@@ -260,10 +285,11 @@ export default function MotionEngine() {
         return () => {
           alive = false;
           if (refreshTimer) clearTimeout(refreshTimer);
+          splitIO?.disconnect();
           splits.forEach((s) => s.revert());
+          splits.clear();
           document.removeEventListener("click", onClick);
           window.removeEventListener("load", scheduleRefresh);
-          gsap.ticker.remove(raf);
           lenis?.destroy();
           window.__lenis = undefined;
         };
