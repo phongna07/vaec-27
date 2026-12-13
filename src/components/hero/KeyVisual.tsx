@@ -79,9 +79,6 @@ export function KeyVisual() {
           <img src={asset(`/brand/kv/${f}.webp`)} alt="" decoding="async" className="anim w-full [animation:kv-float_6s_ease-in-out_infinite]" style={{ animationDelay: delay }} />
         </div>
       ))}
-      <p aria-hidden className="pointer-events-none absolute bottom-[1%] left-[34%] -translate-x-1/2 rounded-full border border-white/15 bg-[rgba(18,15,69,0.72)] px-3 py-1 text-[12px] font-medium tracking-wide text-lavender">
-        Drag to pivot
-      </p>
     </div>
   );
 }
