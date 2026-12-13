@@ -50,8 +50,8 @@
 }
 
 @theme inline {
-  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-lifeless), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-gsf), ui-sans-serif, system-ui, sans-serif;
   --color-night: var(--night);
   --color-indigo-950: var(--indigo-950);
   --color-indigo-900: var(--indigo-900);

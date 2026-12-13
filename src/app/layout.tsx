@@ -1,9 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Outfit } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"] });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "vietnamese"] });
+/**
+ * Brand typefaces from the VAEC 2027 identity kit (subset to Latin + Vietnamese, woff2).
+ * BD Lifeless Grotesk (CC BY-SA 4.0) for display, Google Sans Flex (OFL 1.1) for text.
+ */
+const display = localFont({
+  variable: "--font-lifeless",
+  display: "swap",
+  src: [
+    { path: "./fonts/lifeless-semibold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/lifeless-bold.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/lifeless-extrabold.woff2", weight: "800", style: "normal" },
+  ],
+});
+const text = localFont({
+  variable: "--font-gsf",
+  display: "swap",
+  src: [
+    { path: "./fonts/gsf-light.woff2", weight: "300", style: "normal" },
+    { path: "./fonts/gsf-regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/gsf-medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/gsf-semibold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/gsf-bold.woff2", weight: "700", style: "normal" },
+  ],
+});
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 const title = "VAEC 2027 · VinUniversity Asian High School Entrepreneurship Competition";
@@ -31,7 +53,7 @@ const bootScript = `(function(){var d=document.documentElement;d.classList.add('
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${outfit.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
