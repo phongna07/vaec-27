@@ -14,6 +14,14 @@ const display = localFont({
     { path: "./fonts/lifeless-bold.woff2", weight: "700", style: "normal" },
     { path: "./fonts/lifeless-extrabold.woff2", weight: "800", style: "normal" },
   ],
+  /* The font ships with ascent 720 / descent 200 against 700-unit caps, so caps sit
+     ~0.09em high in their line box (numbers hug the top of tiles, buttons look off-centre).
+     ascent − descent = cap height (900 − 200 = 700) centres caps in tight line boxes. */
+  declarations: [
+    { prop: "ascent-override", value: "90%" },
+    { prop: "descent-override", value: "20%" },
+    { prop: "line-gap-override", value: "0%" },
+  ],
 });
 const text = localFont({
   variable: "--font-gsf",
