@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { links, nav } from "@/content/site";
 import { asset } from "@/lib/asset";
-import { CubeMark } from "./CubeMark";
 
 /** Which nav item lights up for each section (scrollspy). */
 const SPY: Record<string, string> = {
@@ -86,7 +85,8 @@ export function Nav() {
     >
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1340px] items-center gap-4 px-[max(5vw,16px)]">
         <a href="#home" className="mr-auto flex items-center gap-3 no-underline" aria-label="VAEC 2027 home">
-          <CubeMark className="h-9 w-9 drop-shadow-[0_0_14px_rgba(244,125,41,0.55)]" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={asset("/brand/kv/rubik-mark.webp")} alt="" width={128} height={128} className="h-10 w-10 drop-shadow-[0_0_14px_rgba(244,125,41,0.5)]" />
           <span className="flex flex-col leading-none">
             <span className="font-display text-[19px] font-extrabold tracking-[-0.01em]">VAEC</span>
             <span className="font-display text-[11px] font-semibold tracking-[0.32em] text-lavender">2027</span>
