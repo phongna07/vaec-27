@@ -57,10 +57,8 @@ export function KeyVisual() {
       <div aria-hidden className="kv-layer pointer-events-none absolute top-[-16%] left-[-14%] w-[128%] [--d:0.4]">
         <img src={asset("/brand/kv/halo.webp")} alt="" width={1200} height={1122} decoding="async" className="anim w-full opacity-90 [animation:spin_140s_linear_infinite]" />
       </div>
-      {/* hand: palm under the cube, arm running off to the right like the cover */}
-      <img src={asset("/brand/kv/hand.webp")} alt="" aria-hidden width={1200} height={393} decoding="async" className="kv-layer pointer-events-none absolute top-[64%] left-[2%] w-[118%] max-w-none [--d:0.7]" />
       {/* interactive WebGL cube (drag to pivot); official artwork until the first frame renders */}
-      <div className="kv-layer absolute top-[-9%] left-[8%] aspect-square w-[84%] [--d:1.2]">
+      <div className="kv-layer absolute top-[-4%] left-[6%] aspect-square w-[88%] [--d:1.2]">
         <img
           src={asset("/brand/kv/rubik.webp")}
           alt=""
@@ -69,10 +67,13 @@ export function KeyVisual() {
           height={764}
           fetchPriority="high"
           decoding="async"
-          className={`pointer-events-none absolute top-[16%] left-[10%] w-[80%] transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
+          className={`pointer-events-none absolute top-[10%] left-[4%] w-[92%] transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
         />
-        <CubeScene onReady={handleReady} satellites={false} distance={10.5} />
+        <CubeScene onReady={handleReady} satellites={false} distance={8.8} />
       </div>
+      {/* hand sits in front of the cube (pointer-transparent, so dragging still reaches the canvas);
+          palm under the cube, arm running off to the right like the cover */}
+      <img src={asset("/brand/kv/hand.webp")} alt="" aria-hidden width={1200} height={393} decoding="async" className="kv-layer pointer-events-none absolute top-[64%] left-[2%] w-[118%] max-w-none [--d:0.7]" />
       {BRICKS.map(([f, l, t, w, d, delay]) => (
         <div key={f} aria-hidden className="kv-layer pointer-events-none absolute" style={{ left: `${l}%`, top: `${t}%`, width: `${w}%`, ["--d" as string]: d }}>
           <img src={asset(`/brand/kv/${f}.webp`)} alt="" decoding="async" className="anim w-full [animation:kv-float_6s_ease-in-out_infinite]" style={{ animationDelay: delay }} />
