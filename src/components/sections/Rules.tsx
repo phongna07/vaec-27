@@ -8,12 +8,12 @@ export function Rules() {
 
   return (
     <section id="rules" className="band relative isolate overflow-hidden" aria-labelledby="rules-title">
-      <div aria-hidden className="blob top-40 -left-40 h-[420px] w-[420px] bg-[#2d5bff] opacity-20" />
+      <div aria-hidden className="blob top-40 -left-40 h-[420px] w-[420px] bg-[#1442d1] opacity-20" />
       <div className="wrap relative">
         <SectionHead id="rules-title" kicker="Rules & criteria" title={rules.title} />
 
         {/* the challenge */}
-        <blockquote className="relative mt-10 max-w-[78ch] border-l-4 py-1 pl-6 text-[clamp(18px,1.7vw,22px)] leading-relaxed text-white" style={{ borderImage: "linear-gradient(180deg,#ffc63a,#ff2e3b) 1" }} data-reveal="up">
+        <blockquote className="relative mt-10 max-w-[78ch] border-l-4 py-1 pl-6 text-[clamp(18px,1.7vw,22px)] leading-relaxed text-white" style={{ borderImage: "linear-gradient(180deg,#fcb64f,#fc2f4d) 1" }} data-reveal="up">
           <b className="font-display">The challenge:</b> {rules.challenge}
         </blockquote>
 
@@ -51,7 +51,7 @@ export function Rules() {
                     <div
                       data-bar={c.weight}
                       className="h-full origin-left rounded-full"
-                      style={{ width: `${(c.weight / max) * 100}%`, background: "linear-gradient(90deg,#2d5bff,#5b8cff 60%,#1cd8ff)", boxShadow: "0 0 18px rgba(45,91,255,.6)" }}
+                      style={{ width: `${(c.weight / max) * 100}%`, background: "var(--g-sky)", boxShadow: "0 0 18px rgba(40,95,192,.6)" }}
                     />
                   </div>
                 </li>
@@ -110,9 +110,9 @@ export function Rules() {
                   className={`group relative overflow-hidden rounded-[22px] p-7 ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${
                     hot ? "" : "glass glass-hover"
                   } ${i === rules.prizes.length - 1 && rules.prizes.length % 2 ? "sm:max-lg:col-span-2" : ""}`}
-                  style={hot ? { background: "linear-gradient(160deg,#ff8a3d 0%,#e5232f 55%,#8a1240 100%)", boxShadow: "0 30px 70px -30px rgba(255,80,50,.75)" } : undefined}
+                  style={hot ? { background: "linear-gradient(160deg,#ffb43e 0%,#f47d29 38%,#fc6c40 64%,#da3a41 100%)", boxShadow: "0 30px 70px -30px rgba(252,108,64,.75)" } : undefined}
                 >
-                  {hot && <span aria-hidden className="blob -top-20 -right-10 h-56 w-56 bg-[#ffe08a] opacity-40" />}
+                  {hot && <span aria-hidden className="blob -top-20 -right-10 h-56 w-56 bg-[#ffe4ab] opacity-40" />}
                   <span
                     aria-hidden
                     className={`absolute -right-1 -bottom-7 font-display text-[104px] leading-none font-extrabold select-none transition-colors duration-500 ${

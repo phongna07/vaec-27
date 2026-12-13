@@ -5,7 +5,7 @@ import { Orbits } from "../Orbits";
 
 export function Footer() {
   return (
-    <footer id="contact" data-anim-scope="below" className="band relative isolate overflow-hidden !pb-10" style={{ background: "linear-gradient(180deg,#0b0838 0%,#120d55 100%)" }}>
+    <footer id="contact" data-anim-scope="below" className="band relative isolate overflow-hidden !pb-10" style={{ background: "linear-gradient(180deg,#0d0a30 0%,#1a1361 100%)" }}>
       <Orbits />
       <div className="wrap relative">
         <div className="flex flex-col items-start justify-between gap-8 border-b border-white/15 pb-14 md:flex-row md:items-end">
@@ -24,7 +24,7 @@ export function Footer() {
 
         <div className="grid gap-10 pt-12 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_auto] lg:gap-16" data-reveal="blocks">
           <div className="sm:max-lg:col-span-2">
-            <h3 className="font-display text-[16px] font-bold tracking-wide text-[#ffb4b8]">Organized by</h3>
+            <h3 className="font-display text-[16px] font-bold tracking-wide text-[#fdbcd2]">Organized by</h3>
             <div className="mt-5 flex items-center gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={asset("/brand/vinnovation.svg")} alt="Vinnovation" width={445} height={93} className="h-6 w-auto" loading="lazy" />
@@ -40,7 +40,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-display text-[16px] font-bold tracking-wide text-[#ffb4b8]">Contact</h3>
+            <h3 className="font-display text-[16px] font-bold tracking-wide text-[#fdbcd2]">Contact</h3>
             <ul className="mt-4 grid gap-2.5 text-[15px] text-mist">
               <li>
                 <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-2 break-all no-underline hover:text-white">
@@ -60,7 +60,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-display text-[16px] font-bold tracking-wide text-[#ffb4b8]">Follow us</h3>
+            <h3 className="font-display text-[16px] font-bold tracking-wide text-[#fdbcd2]">Follow us</h3>
             <div className="mt-4 flex gap-3">
               <a href={links.facebook} target="_blank" rel="noopener" aria-label="VAEC on Facebook" className="grid h-12 w-12 place-items-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#1877f2]">
                 <Facebook />

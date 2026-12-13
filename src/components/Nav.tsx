@@ -80,13 +80,13 @@ export function Nav() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 ${
         scrolled || open
-          ? "border-b border-white/10 bg-[rgba(9,7,46,0.78)] shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md"
+          ? "border-b border-white/10 bg-[rgba(13,10,48,0.78)] shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       }`}
     >
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1340px] items-center gap-4 px-[max(5vw,16px)]">
         <a href="#home" className="mr-auto flex items-center gap-3 no-underline" aria-label="VAEC 2027 home">
-          <CubeMark className="h-9 w-9 drop-shadow-[0_0_14px_rgba(255,138,61,0.55)]" />
+          <CubeMark className="h-9 w-9 drop-shadow-[0_0_14px_rgba(244,125,41,0.55)]" />
           <span className="flex flex-col leading-none">
             <span className="font-display text-[19px] font-extrabold tracking-[-0.01em]">VAEC</span>
             <span className="font-display text-[11px] font-semibold tracking-[0.32em] text-lavender">2027</span>
@@ -113,7 +113,7 @@ export function Nav() {
           id="nav-links"
           className={`${
             open ? "flex" : "hidden"
-          } absolute inset-x-0 top-16 flex-col gap-1 border-b border-white/10 bg-[rgba(9,7,46,0.96)] px-[max(5vw,16px)] pt-3 pb-6 backdrop-blur-xl nav:static nav:flex nav:flex-row nav:items-center nav:border-0 nav:bg-transparent nav:p-0 nav:backdrop-blur-none`}
+          } absolute inset-x-0 top-16 flex-col gap-1 border-b border-white/10 bg-[rgba(13,10,48,0.96)] px-[max(5vw,16px)] pt-3 pb-6 backdrop-blur-xl nav:static nav:flex nav:flex-row nav:items-center nav:border-0 nav:bg-transparent nav:p-0 nav:backdrop-blur-none`}
           onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}
         >
           {nav.map((n) => (

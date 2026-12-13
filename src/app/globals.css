@@ -1,42 +1,63 @@
 @import "tailwindcss";
 
 /* ==================================================================
-   VAEC 2027 design tokens — derived from the PIVOT key visual
-   Night indigo field · electric blue · cyan + violet glows
-   Warm glass cube (cream → peach → orange → gold → coral) as the accent
+   VAEC 2027 design tokens — official identity kit (palette.png)
+   Every colour below is either a palette swatch, a stop of an official
+   gradient, or a tint of one. Components should use these, not raw hex.
    ================================================================== */
 :root {
-  --night: #07062a;
-  --indigo-950: #0b0938;
-  --indigo-900: #110d4a;
-  --indigo-800: #18136a;
-  --indigo-700: #221c8f;
-  --royal: #1e3fe0;
-  --electric: #2d5bff;
-  --sky: #5b8cff;
-  --cyan: #1cd8ff;
-  --violet: #5a4fe6;
-  --lavender: #b6b2ff;
-  --mist: #c9ccf5;
-  --muted: #9a9ed6;
-  --line: rgba(182, 178, 255, 0.16);
-  --line-strong: rgba(182, 178, 255, 0.3);
+  /* --- Official palette: 9 swatches --- */
+  --p-cream: #fffacb;
+  --p-sun: #fcb64f;
+  --p-orange: #f47d29;
+  --p-red: #fc2f4d;
+  --p-cyan: #1aeefa;
+  --p-periwinkle: #5865f2;
+  --p-royal: #1442d1;
+  --p-teal: #074973;
+  --p-indigo: #141552;
 
-  --cream: #ffebd0;
-  --peach: #ffb37a;
-  --orange: #ff8a3d;
-  --gold: #ffc63a;
-  --coral: #ff2e3b;
-  --red: #e5232f;
-  --red-deep: #c41923;
-  --rim: #f2c4ff;
+  /* --- Official gradients: 6 ramps --- */
+  --g-cream: linear-gradient(90deg, #fefcf9 0%, #ffe4ab 50%, #f5822f 100%);
+  --g-blush: linear-gradient(90deg, #fefbfa 0%, #fdbcd2 50%, #f48031 100%);
+  --g-amber: linear-gradient(90deg, #ffb43e 0%, #f47e29 100%);
+  --g-flame: linear-gradient(90deg, #fc6c40 0%, #da3a41 100%);
+  --g-night: linear-gradient(90deg, #5561eb 0%, #1f1a6e 25%, #1a1361 50%, #140f4a 75%, #020209 100%);
+  --g-sky: linear-gradient(90deg, #1436ac 0%, #285fc0 50%, #52b5e9 100%);
+
+  /* --- Semantic: cool field (night gradient stops) --- */
+  --night: #0d0a30;
+  --indigo-950: #120f45;
+  --indigo-900: var(--p-indigo);
+  --indigo-800: #1f1a6e;
+  --indigo-700: #2b2794;
+  --royal: var(--p-royal);
+  --electric: var(--p-royal);
+  --sky: #52b5e9;
+  --cyan: var(--p-cyan);
+  --violet: var(--p-periwinkle);
+  --teal: var(--p-teal);
+  --lavender: #bcc1fb;
+  --mist: #d3d6f8;
+  --muted: #9da3e3;
+  --line: rgba(188, 193, 251, 0.16);
+  --line-strong: rgba(188, 193, 251, 0.3);
+
+  /* --- Semantic: warm accent (cube) --- */
+  --cream: var(--p-cream);
+  --peach: var(--p-sun);
+  --orange: var(--p-orange);
+  --gold: var(--p-sun);
+  --coral: var(--p-red);
+  --red: #da3a41;
+  --blush: #fdbcd2;
 
   --hof-gold: #f6c445;
   --hof-gold-light: #ffe08a;
   --hof-gold-dark: #c8901d;
 
-  --warm: linear-gradient(135deg, #ffd27a 0%, #ff8a3d 38%, #ff3d3b 72%, #e5232f 100%);
-  --cta: linear-gradient(135deg, #f2412f 0%, #e5232f 55%, #c8173f 100%);
+  --warm: linear-gradient(135deg, #ffb43e 0%, #f47d29 40%, #fc6c40 65%, #da3a41 100%);
+  --cta: linear-gradient(135deg, #fc6c40 0%, #da3a41 100%);
 
   --radius-card: 20px;
   --header-h: 64px;
@@ -70,6 +91,9 @@
   --color-coral: var(--coral);
   --color-red: var(--red);
   --color-hof: var(--hof-gold);
+  --color-cream: var(--cream);
+  --color-blush: var(--blush);
+  --color-teal: var(--teal);
 }
 
 @layer base {
@@ -100,7 +124,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 ::selection {
-  background: rgba(255, 138, 61, 0.45);
+  background: rgba(244, 125, 41, 0.45);
   color: #fff;
 }
 h1,
@@ -120,7 +144,7 @@ a {
   color: inherit;
 }
 :focus-visible {
-  outline: 3px solid #ffb4b8;
+  outline: 3px solid #fdbcd2;
   outline-offset: 3px;
   border-radius: 8px;
 }
@@ -177,8 +201,8 @@ a {
 /* Chromatic-aberration headline (the red offset from the posters) */
 .chroma {
   text-shadow:
-    -0.045em 0.035em 0 rgba(255, 46, 59, 0.78),
-    0.02em -0.01em 0 rgba(28, 216, 255, 0.18);
+    -0.045em 0.035em 0 rgba(252, 47, 77, 0.78),
+    0.02em -0.01em 0 rgba(26, 238, 250, 0.18);
 }
 .warm-text {
   background: var(--warm);
@@ -195,7 +219,7 @@ a {
   font: 700 clamp(22px, 2.6vw, 34px)/1 var(--font-display);
   letter-spacing: 0.62em;
   color: var(--lavender);
-  text-shadow: 0 0 24px rgba(182, 178, 255, 0.45);
+  text-shadow: 0 0 24px rgba(188, 193, 251, 0.45);
 }
 .pivot-word::before,
 .pivot-word::after {
@@ -203,10 +227,10 @@ a {
   height: 1px;
   flex: 1;
   max-width: 120px;
-  background: linear-gradient(90deg, transparent, rgba(182, 178, 255, 0.7));
+  background: linear-gradient(90deg, transparent, rgba(188, 193, 251, 0.7));
 }
 .pivot-word::after {
-  background: linear-gradient(270deg, transparent, rgba(182, 178, 255, 0.7));
+  background: linear-gradient(270deg, transparent, rgba(188, 193, 251, 0.7));
   margin-left: -0.62em;
 }
 
@@ -249,7 +273,7 @@ a {
   color: #fff;
   background: var(--cta);
   box-shadow:
-    0 10px 30px -8px rgba(255, 70, 50, 0.65),
+    0 10px 30px -8px rgba(252, 108, 64, 0.65),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
   overflow: hidden;
 }
@@ -259,7 +283,7 @@ a {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 214, 140, 0.55) 50%, transparent 70%);
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 228, 171, 0.55) 50%, transparent 70%);
   transform: translateX(-120%);
   transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -269,14 +293,14 @@ a {
 .btn-primary:hover {
   transform: translateY(-2px);
   box-shadow:
-    0 16px 40px -8px rgba(255, 110, 50, 0.8),
-    0 0 0 4px rgba(255, 138, 61, 0.18),
+    0 16px 40px -8px rgba(252, 108, 64, 0.8),
+    0 0 0 4px rgba(244, 125, 41, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 .btn-ghost {
   color: #fff;
   border-color: rgba(255, 255, 255, 0.4);
-  background: rgba(17, 13, 74, 0.35);
+  background: rgba(20, 21, 82, 0.35);
 }
 .btn-ghost:hover {
   border-color: #fff;
@@ -300,14 +324,14 @@ a {
   font-size: 15px;
   color: #fff;
   background: var(--cta);
-  border: 2px solid #ffb4b8;
+  border: 2px solid #fdbcd2;
 }
 .btn-nav::after {
   content: "";
   position: absolute;
   inset: -2px;
   border-radius: inherit;
-  border: 2px solid rgba(229, 35, 47, 0.72);
+  border: 2px solid rgba(218, 58, 65, 0.72);
   pointer-events: none;
   will-change: transform, opacity;
   animation: pulse-ring 2.4s ease-out infinite;
@@ -334,7 +358,7 @@ a {
 /* ------------------------------------------------------------------ */
 /* Frosted dark-indigo surface without per-card backdrop-filter GPU readbacks */
 .glass {
-  background: linear-gradient(160deg, rgba(46, 44, 102, 0.48), rgba(22, 20, 68, 0.36));
+  background: linear-gradient(160deg, rgba(42, 44, 130, 0.48), rgba(20, 21, 82, 0.36));
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
@@ -347,11 +371,11 @@ a {
     background 0.35s;
 }
 .glass-hover:hover {
-  border-color: rgba(182, 178, 255, 0.42);
+  border-color: rgba(188, 193, 251, 0.42);
   transform: translateY(-4px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 24px 50px -24px rgba(45, 91, 255, 0.55);
+    0 24px 50px -24px rgba(20, 66, 209, 0.55);
 }
 /* gradient hairline border */
 .edge {
@@ -363,7 +387,7 @@ a {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(140deg, rgba(255, 179, 122, 0.7), rgba(182, 178, 255, 0.15) 40%, rgba(28, 216, 255, 0.45));
+  background: linear-gradient(140deg, rgba(252, 182, 79, 0.7), rgba(188, 193, 251, 0.15) 40%, rgba(26, 238, 250, 0.45));
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -377,8 +401,8 @@ a {
   align-items: center;
   padding: 2px 11px;
   border-radius: 999px;
-  background: rgba(255, 46, 59, 0.16);
-  border: 1px solid rgba(255, 90, 96, 0.4);
+  background: rgba(252, 47, 77, 0.16);
+  border: 1px solid rgba(252, 47, 77, 0.4);
   color: #ff9ea3;
   font-size: 13px;
   font-weight: 600;
@@ -512,7 +536,7 @@ a {
 }
 .stat:hover .stat-num {
   color: var(--sky);
-  text-shadow: 0 0 30px rgba(91, 140, 255, 0.6);
+  text-shadow: 0 0 30px rgba(82, 181, 233, 0.6);
 }
 
 }

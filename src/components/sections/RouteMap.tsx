@@ -64,25 +64,25 @@ export function RouteMap() {
             <svg data-map-svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
               <defs>
                 <linearGradient id="routeGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="0">
-                  <stop offset="0" stopColor="#9DB5FF" />
-                  <stop offset="1" stopColor="#1CD8FF" />
+                  <stop offset="0" stopColor="#52B5E9" />
+                  <stop offset="1" stopColor="#1AEEFA" />
                 </linearGradient>
                 <radialGradient id="hanoiGlow">
-                  <stop offset="0" stopColor="#FF2E3B" stopOpacity=".55" />
-                  <stop offset="1" stopColor="#FF2E3B" stopOpacity="0" />
+                  <stop offset="0" stopColor="#FC2F4D" stopOpacity=".55" />
+                  <stop offset="1" stopColor="#FC2F4D" stopOpacity="0" />
                 </radialGradient>
                 <radialGradient id="flightDot">
                   <stop offset="0" stopColor="#fff" stopOpacity="1" />
                   <stop offset="42%" stopColor="#fff" stopOpacity=".9" />
-                  <stop offset="70%" stopColor="#9DB5FF" stopOpacity=".35" />
-                  <stop offset="100%" stopColor="#1CD8FF" stopOpacity="0" />
+                  <stop offset="70%" stopColor="#8F99F6" stopOpacity=".35" />
+                  <stop offset="100%" stopColor="#1AEEFA" stopOpacity="0" />
                 </radialGradient>
               </defs>
 
               {/* routes: a faint solid trail that draws in, plus flowing dashes + "flights" */}
               {routes.map((r, i) => (
                 <g key={r.name}>
-                  <path id={`route-${i}`} d={r.d} data-route fill="none" stroke="#7F97FF" strokeOpacity=".45" strokeWidth="1.1" />
+                  <path id={`route-${i}`} d={r.d} data-route fill="none" stroke="#5865F2" strokeOpacity=".45" strokeWidth="1.1" />
                   <path d={r.d} data-flow className="route-flow" />
                   <circle r="6.5" fill="url(#flightDot)" data-flow>
                     <animateMotion dur={`${(2.2 + r.len / 260).toFixed(2)}s`} begin={`${(-i * 0.37).toFixed(2)}s`} repeatCount="indefinite" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".45 0 .55 1">
@@ -94,16 +94,16 @@ export function RouteMap() {
 
               {routes.map((r) => (
                 <g key={`dot-${r.name}`} data-city>
-                  <circle cx={r.x} cy={r.y} r="9" fill="#5B8CFF" fillOpacity=".25" />
+                  <circle cx={r.x} cy={r.y} r="9" fill="#52B5E9" fillOpacity=".25" />
                   <circle cx={r.x} cy={r.y} r="4.6" fill="#fff" />
                 </g>
               ))}
 
               <g data-hanoi>
                 <circle cx={hx} cy={hy} r="46" fill="url(#hanoiGlow)" />
-                <circle className="hanoi-ring" cx={hx} cy={hy} r="10" fill="none" stroke="#FF5A60" strokeWidth="1.6" />
-                <circle className="hanoi-ring r2" cx={hx} cy={hy} r="10" fill="none" stroke="#FF5A60" strokeWidth="1.6" />
-                <circle cx={hx} cy={hy} r="9.5" fill="#E5232F" stroke="#fff" strokeWidth="3.2" />
+                <circle className="hanoi-ring" cx={hx} cy={hy} r="10" fill="none" stroke="#FC2F4D" strokeWidth="1.6" />
+                <circle className="hanoi-ring r2" cx={hx} cy={hy} r="10" fill="none" stroke="#FC2F4D" strokeWidth="1.6" />
+                <circle cx={hx} cy={hy} r="9.5" fill="#DA3A41" stroke="#fff" strokeWidth="3.2" />
               </g>
             </svg>
 
@@ -120,7 +120,7 @@ export function RouteMap() {
             ))}
             <span data-label className="city-label hanoi left text-right" style={{ left: pct(hx - 12, W), top: pct(hy - 36, H) }}>
               <b className="block font-display text-[clamp(14px,1.4vw,17px)] font-bold text-white">Hanoi · VinUniversity</b>
-              <span className="text-[12px] text-[#ffb4b8] sm:text-[13px]">Finals, April 10</span>
+              <span className="text-[12px] text-[#fdbcd2] sm:text-[13px]">Finals, April 10</span>
             </span>
           </div>
         </figure>

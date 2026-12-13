@@ -4,18 +4,18 @@ import { Check, External } from "../Icons";
 
 /** QR code is generated at build time from the Google Form link — always in sync with `links.register`. */
 export async function Register() {
-  const qr = await QRCode.toString(links.register, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#110d4a", light: "#ffffff" } });
+  const qr = await QRCode.toString(links.register, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#141552", light: "#ffffff" } });
 
   return (
     <section id="register" data-anim-scope="below" className="band relative" aria-labelledby="register-title">
       <div className="wrap">
         <div
           className="edge relative isolate grid items-center gap-10 overflow-hidden rounded-[28px] p-[clamp(24px,5vw,64px)] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"
-          style={{ background: "linear-gradient(135deg, #1e3fe0 0%, #2d5bff 45%, #3b2fc4 100%)" }}
+          style={{ background: "linear-gradient(135deg, #1436ac 0%, #1442d1 38%, #285fc0 72%, #52b5e9 100%)" }}
           data-reveal="up"
         >
-          <div aria-hidden className="blob -top-24 -right-24 h-80 w-80 bg-[#1cd8ff] opacity-40" />
-          <div aria-hidden className="blob -bottom-32 left-1/3 h-80 w-80 bg-[#ff8a3d] opacity-25" />
+          <div aria-hidden className="blob -top-24 -right-24 h-80 w-80 bg-[#1aeefa] opacity-40" />
+          <div aria-hidden className="blob -bottom-32 left-1/3 h-80 w-80 bg-[#f47d29] opacity-25" />
 
           <div className="relative">
             <p className="kicker !text-white/90" data-reveal="up">
@@ -45,14 +45,14 @@ export async function Register() {
             </p>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[340px] rounded-[24px] bg-white p-6 text-center text-indigo-900 shadow-[0_40px_80px_-30px_rgba(7,6,42,0.8)]" data-reveal="up" data-delay="0.2">
+          <div className="relative mx-auto w-full max-w-[340px] rounded-[24px] bg-white p-6 text-center text-indigo-900 shadow-[0_40px_80px_-30px_rgba(13,10,48,0.8)]" data-reveal="up" data-delay="0.2">
             <div className="relative mx-auto mb-4 w-full max-w-[220px]">
               <div className="aspect-square w-full [&>svg]:h-full [&>svg]:w-full" role="img" aria-label="QR code that opens the VAEC 2027 registration form" dangerouslySetInnerHTML={{ __html: qr }} />
               {/* scanning beam */}
-              <span aria-hidden className="anim pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-transparent via-[rgba(255,138,61,0.35)] to-transparent [animation:scan_2.6s_ease-in-out_infinite]" />
+              <span aria-hidden className="anim pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-transparent via-[rgba(244,125,41,0.35)] to-transparent [animation:scan_2.6s_ease-in-out_infinite]" />
             </div>
             <b className="block font-display text-[19px] font-bold">Scan to register</b>
-            <span className="mt-1 block text-[14px] text-[#4a5878]">Takes about 5 minutes</span>
+            <span className="mt-1 block text-[14px] text-[#55598f]">Takes about 5 minutes</span>
             <a className="btn btn-primary mt-5 w-full" href={links.register} target="_blank" rel="noopener">
               Open the Google Form <External />
             </a>

@@ -19,7 +19,7 @@ export function Timeline() {
     <ol className="relative mt-6 grid gap-0 pl-0" data-timeline>
       {/* track + scroll-scrubbed progress */}
       <span aria-hidden className="absolute top-2 bottom-2 left-[11px] w-[2px] rounded bg-white/10 md:left-[251px]" />
-      <span aria-hidden data-timeline-bar className="absolute top-2 bottom-2 left-[11px] w-[2px] origin-top rounded md:left-[251px]" style={{ background: "linear-gradient(180deg,#ffc63a,#ff8a3d,#ff2e3b)" }} />
+      <span aria-hidden data-timeline-bar className="absolute top-2 bottom-2 left-[11px] w-[2px] origin-top rounded md:left-[251px]" style={{ background: "linear-gradient(180deg,#fcb64f,#f47d29,#fc2f4d)" }} />
       {timeline.map((s) => {
         const now = today !== null && today >= s.start && today < s.end;
         return (
@@ -27,7 +27,7 @@ export function Timeline() {
             <span
               aria-hidden
               className={`absolute top-[26px] left-[3px] h-[18px] w-[18px] rounded-full border-[3px] transition-all duration-500 md:left-[243px] ${
-                now ? "border-coral bg-coral shadow-[0_0_0_6px_rgba(255,46,59,.25),0_0_24px_rgba(255,46,59,.8)]" : "border-sky bg-[var(--night)] group-[.is-lit]:border-peach group-[.is-lit]:shadow-[0_0_16px_rgba(255,179,122,.7)]"
+                now ? "border-coral bg-coral shadow-[0_0_0_6px_rgba(252,47,77,.25),0_0_24px_rgba(252,47,77,.8)]" : "border-sky bg-[var(--night)] group-[.is-lit]:border-peach group-[.is-lit]:shadow-[0_0_16px_rgba(252,182,79,.7)]"
               }`}
             />
             <time className="font-display text-[clamp(18px,1.8vw,22px)] font-bold text-white md:text-right">{s.date}</time>

@@ -34,7 +34,7 @@ export function Overview() {
         {/* who + format */}
         <div className="mt-14 grid gap-4 md:grid-cols-2" data-reveal="blocks">
           <div className="glass edge relative overflow-hidden p-7 sm:p-8">
-            <span aria-hidden className="blob -top-20 -right-20 h-56 w-56 bg-[#1cd8ff] opacity-20" />
+            <span aria-hidden className="blob -top-20 -right-20 h-56 w-56 bg-[#1aeefa] opacity-20" />
             <h3 className="relative font-display text-[24px] font-bold">Who can join</h3>
             <ul className="dots relative mt-5">
               {overview.whoCanJoin.map((x) => (
@@ -45,7 +45,7 @@ export function Overview() {
             </ul>
           </div>
           <div className="glass edge relative overflow-hidden p-7 sm:p-8">
-            <span aria-hidden className="blob -top-20 -right-20 h-56 w-56 bg-[#ff8a3d] opacity-20" />
+            <span aria-hidden className="blob -top-20 -right-20 h-56 w-56 bg-[#f47d29] opacity-20" />
             <h3 className="relative font-display text-[24px] font-bold">Format</h3>
             <ol className="relative mt-5 grid gap-4">
               {overview.format.map((f, i) => (

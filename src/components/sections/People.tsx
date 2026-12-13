@@ -11,7 +11,7 @@ function Avatar({ p, size = 96 }: { p: Person; size?: number }) {
     return <img src={asset(p.photo)} alt={p.name ?? ""} width={size} height={size} loading="lazy" className="rounded-full object-cover ring-2 ring-white/30" style={{ width: size, height: size }} />;
   if (p.initials)
     return (
-      <span className="grid place-items-center rounded-full font-display font-extrabold text-white ring-2 ring-white/20" style={{ width: size, height: size, fontSize: size * 0.32, background: "linear-gradient(140deg,#ff8a3d,#e5232f 60%,#5a4fe6)" }}>
+      <span className="grid place-items-center rounded-full font-display font-extrabold text-white ring-2 ring-white/20" style={{ width: size, height: size, fontSize: size * 0.32, background: "linear-gradient(140deg,#f47d29,#da3a41 60%,#5865f2)" }}>
         {p.initials}
       </span>
     );
@@ -27,7 +27,7 @@ function Card({ p, kind, onOpen }: { p: Person; kind: string; onOpen: (p: Person
     <button
       type="button"
       onClick={(e) => onOpen(p, kind, e.currentTarget)}
-      className={`glass group relative w-full cursor-pointer px-3 py-5 text-inherit sm:p-6 transition-[transform,border-color,box-shadow] duration-300 hover:z-10 hover:-translate-y-1 hover:border-[rgba(182,178,255,.5)] hover:shadow-[0_24px_60px_-24px_rgba(45,91,255,.7)] focus-visible:-translate-y-1 flex flex-col items-center text-center`}
+      className={`glass group relative w-full cursor-pointer px-3 py-5 text-inherit sm:p-6 transition-[transform,border-color,box-shadow] duration-300 hover:z-10 hover:-translate-y-1 hover:border-[rgba(188,193,251,.5)] hover:shadow-[0_24px_60px_-24px_rgba(20,66,209,.7)] focus-visible:-translate-y-1 flex flex-col items-center text-center`}
     >
       <Avatar p={p} />
       <div className="mt-4">
@@ -67,7 +67,7 @@ export function People() {
 
   return (
     <section id="judges" className="band relative isolate overflow-hidden bg-[var(--indigo-950)]" aria-labelledby="judges-title">
-      <div aria-hidden className="blob -top-20 right-0 h-[380px] w-[380px] bg-[#5a4fe6] opacity-25" />
+      <div aria-hidden className="blob -top-20 right-0 h-[380px] w-[380px] bg-[#5865f2] opacity-25" />
       <div className="wrap relative">
         <div>
           <p className="kicker" data-reveal="up">
@@ -113,7 +113,7 @@ export function People() {
         onClose={onClose}
         onClick={(e) => e.target === dialog.current && close()}
         aria-labelledby="person-name"
-        className="m-auto w-[min(460px,calc(100%-32px))] rounded-[26px] border border-[var(--line-strong)] bg-[#120e4f] p-0 text-white shadow-[0_40px_100px_-20px_rgba(0,0,0,.8)] backdrop:bg-[rgba(7,6,42,.7)] backdrop:backdrop-blur-sm"
+        className="m-auto w-[min(460px,calc(100%-32px))] rounded-[26px] border border-[var(--line-strong)] bg-[#141552] p-0 text-white shadow-[0_40px_100px_-20px_rgba(0,0,0,.8)] backdrop:bg-[rgba(13,10,48,.7)] backdrop:backdrop-blur-sm"
       >
         {sel && (
           <div className="relative max-h-[90vh] overflow-auto p-8 text-center">
