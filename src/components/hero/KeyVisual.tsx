@@ -1,13 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 
+const CubeScene = dynamic(() => import("./CubeScene"), { ssr: false });
+
 /**
- * Hero key visual built from the official identity-kit layers:
- * halo rays → Rubik cube → hand, plus four floating "bricks".
- * Each layer drifts by its own depth on pointer move (compositor-only transforms),
- * and the cube gently bobs. Reduced motion: everything stays still.
+ * Hero key visual: official identity-kit layers (halo rays, hand, four floating
+ * "bricks") around the interactive WebGL PIVOT cube. The official Rubik artwork
+ * shows instantly and stays as the fallback if WebGL is unavailable.
+ * Each layer drifts by its own depth on pointer move (compositor-only transforms).
+ * Reduced motion: everything stays still.
  */
 const BRICKS = [
   // [file, left%, top%, width%, depth, float delay]
@@ -19,6 +23,8 @@ const BRICKS = [
 
 export function KeyVisual() {
   const stage = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  const handleReady = useCallback(() => setReady(true), []);
 
   useEffect(() => {
     const el = stage.current;
@@ -46,22 +52,35 @@ export function KeyVisual() {
 
   /* eslint-disable @next/next/no-img-element */
   return (
-    <div ref={stage} aria-hidden className="kv hero-enter relative aspect-square w-full max-w-[660px] justify-self-center select-none" style={{ animationDelay: "0.08s" }}>
+    <div ref={stage} className="kv hero-enter relative aspect-square w-full max-w-[660px] justify-self-center select-none" style={{ animationDelay: "0.08s" }}>
       {/* halo rays behind the cube */}
-      <div className="kv-layer absolute top-[-16%] left-[-14%] w-[128%] [--d:0.4]">
+      <div aria-hidden className="kv-layer pointer-events-none absolute top-[-16%] left-[-14%] w-[128%] [--d:0.4]">
         <img src={asset("/brand/kv/halo.webp")} alt="" width={1200} height={1122} decoding="async" className="anim w-full opacity-90 [animation:spin_140s_linear_infinite]" />
       </div>
       {/* hand: palm under the cube, arm running off to the right like the cover */}
-      <img src={asset("/brand/kv/hand.webp")} alt="" width={1200} height={393} decoding="async" className="kv-layer absolute top-[64%] left-[2%] w-[118%] max-w-none [--d:0.7]" />
-      {/* cube */}
-      <div className="kv-layer absolute top-[8%] left-[15%] w-[70%] [--d:1.2]">
-        <img src={asset("/brand/kv/rubik.webp")} alt="" width={900} height={764} fetchPriority="high" decoding="async" className="anim w-full [animation:kv-float_7s_ease-in-out_infinite] drop-shadow-[0_30px_60px_rgba(252,47,77,0.35)]" />
+      <img src={asset("/brand/kv/hand.webp")} alt="" aria-hidden width={1200} height={393} decoding="async" className="kv-layer pointer-events-none absolute top-[64%] left-[2%] w-[118%] max-w-none [--d:0.7]" />
+      {/* interactive WebGL cube (drag to pivot); official artwork until the first frame renders */}
+      <div className="kv-layer absolute top-[-9%] left-[8%] aspect-square w-[84%] [--d:1.2]">
+        <img
+          src={asset("/brand/kv/rubik.webp")}
+          alt=""
+          aria-hidden
+          width={900}
+          height={764}
+          fetchPriority="high"
+          decoding="async"
+          className={`pointer-events-none absolute top-[16%] left-[10%] w-[80%] transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
+        />
+        <CubeScene onReady={handleReady} satellites={false} distance={10.5} />
       </div>
       {BRICKS.map(([f, l, t, w, d, delay]) => (
-        <div key={f} className="kv-layer absolute" style={{ left: `${l}%`, top: `${t}%`, width: `${w}%`, ["--d" as string]: d }}>
+        <div key={f} aria-hidden className="kv-layer pointer-events-none absolute" style={{ left: `${l}%`, top: `${t}%`, width: `${w}%`, ["--d" as string]: d }}>
           <img src={asset(`/brand/kv/${f}.webp`)} alt="" decoding="async" className="anim w-full [animation:kv-float_6s_ease-in-out_infinite]" style={{ animationDelay: delay }} />
         </div>
       ))}
+      <p aria-hidden className="pointer-events-none absolute bottom-[1%] left-[34%] -translate-x-1/2 rounded-full border border-white/15 bg-[rgba(18,15,69,0.72)] px-3 py-1 text-[12px] font-medium tracking-wide text-lavender">
+        Drag to pivot
+      </p>
     </div>
   );
 }

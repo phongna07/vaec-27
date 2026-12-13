@@ -262,7 +262,11 @@ function buildStudioEnvironment(renderer: WebGLRenderer) {
   return envRT;
 }
 
-export default function CubeScene({ onReady }: { onReady?: () => void }) {
+/**
+ * @param satellites render the six small orbiting cubes (off when the page supplies its own bricks)
+ * @param distance   camera distance; smaller = bigger cube in the frame
+ */
+export default function CubeScene({ onReady, satellites = true, distance = 10.5 }: { onReady?: () => void; satellites?: boolean; distance?: number }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -308,7 +312,7 @@ export default function CubeScene({ onReady }: { onReady?: () => void }) {
 
       const scene = new Scene();
       const camera = new PerspectiveCamera(36, 1, 0.1, 100);
-      camera.position.set(0, 0, 10.5);
+      camera.position.set(0, 0, distance);
 
       let lastW = 0;
       let lastH = 0;
@@ -418,12 +422,14 @@ export default function CubeScene({ onReady }: { onReady?: () => void }) {
       disposableGeoms.push(satGeom);
       const satMesh = new InstancedMesh(satGeom, glassMat, satBlocks.length);
       satMesh.frustumCulled = false;
+      satMesh.visible = satellites;
       scene.add(satMesh);
 
       const satOffsets = SATELLITES.map((_, i) => 1.7 + i * 2.13);
       const satAngles = SATELLITES.map((it) => ({ x: it.r[0], y: it.r[1], z: it.r[2] }));
 
       const updateSatellites = (elapsed: number, dt: number, reduced: boolean) => {
+        if (!satellites) return;
         for (let i = 0; i < SATELLITES.length; i++) {
           const it = SATELLITES[i];
           const a = satAngles[i];
@@ -697,7 +703,7 @@ export default function CubeScene({ onReady }: { onReady?: () => void }) {
       if (initRafId) cancelAnimationFrame(initRafId);
       cleanupRuntime?.();
     };
-  }, [onReady]);
+  }, [onReady, satellites, distance]);
 
   return <div ref={wrapRef} className={`absolute inset-0 transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`} />;
 }
