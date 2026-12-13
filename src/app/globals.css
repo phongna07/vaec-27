@@ -211,27 +211,48 @@ a {
   color: transparent;
 }
 
-/* PIVOT theme word with side rules */
+/* PIVOT theme word with side rules — matches "Pivot trắng" from the identity kit:
+   soft white letters with a blurred glow, hairlines fading out in sky blue */
 .pivot-word {
   display: flex;
   align-items: center;
   gap: clamp(14px, 2vw, 26px);
-  font: 700 clamp(22px, 2.6vw, 34px)/1 var(--font-display);
+  font: 800 clamp(22px, 2.6vw, 34px)/1 var(--font-display);
   letter-spacing: 0.62em;
-  color: var(--lavender);
-  text-shadow: 0 0 24px rgba(188, 193, 251, 0.45);
+  color: #e4e6ff;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 0.55),
+    0 0 18px rgba(188, 193, 251, 0.65);
 }
 .pivot-word::before,
 .pivot-word::after {
   content: "";
   height: 1px;
   flex: 1;
-  max-width: 120px;
-  background: linear-gradient(90deg, transparent, rgba(188, 193, 251, 0.7));
+  max-width: 140px;
+  background: linear-gradient(90deg, transparent, rgba(82, 181, 233, 0.85));
 }
 .pivot-word::after {
-  background: linear-gradient(270deg, transparent, rgba(188, 193, 251, 0.7));
+  background: linear-gradient(270deg, transparent, rgba(82, 181, 233, 0.85));
   margin-left: -0.62em;
+}
+
+/* Hero key visual */
+.hero-bg {
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: 50% 18%;
+}
+@media (width >= 56.25rem) {
+  .hero-bg {
+    /* 150vw-wide image, nudged so the light burst lands behind the cube (~72% across) */
+    background-size: max(150vw, 150svh) auto;
+    background-position: 6% 50%;
+  }
+}
+.kv-layer {
+  transform: translate3d(calc(var(--px, 0) * var(--d, 1) * -14px), calc(var(--py, 0) * var(--d, 1) * -10px), 0);
+  will-change: transform;
 }
 
 /* ------------------------------------------------------------------ */
@@ -552,6 +573,15 @@ a {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+@keyframes kv-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3.5%) rotate(-1.5deg);
   }
 }
 @keyframes bloom {

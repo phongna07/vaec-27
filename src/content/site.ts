@@ -50,7 +50,11 @@ export const hero = {
   presenter: "VinUniversity × Vinnovation present",
   title: "VAEC 2027",
   fullName: "VinUniversity Asian High School Entrepreneurship Competition",
+  /** Hero title split into the two lines of the key-visual lockup. */
+  titleLines: ["VinUniversity Asian High School", "Entrepreneurship Competition 2027"],
   theme: "PIVOT",
+  /** Key-visual tagline (from the identity kit). */
+  tagline: "Pivot the venture, brighten the future",
   slogan: "Start early. Think big. Build real.",
   intro:
     "Open to students from Grade 9 upward across Vietnam and the Asia-Pacific. Free to learn, built to pitch.",
