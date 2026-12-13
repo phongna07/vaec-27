@@ -1,4 +1,5 @@
 import { overview } from "@/content/site";
+import { Ribbon } from "../Decor";
 import { SectionHead } from "../Icons";
 import { Orbits } from "../Orbits";
 import { Timeline } from "./Timeline";
@@ -9,6 +10,7 @@ export function Overview() {
   return (
     <section id="overview" data-anim-scope="below" className="band relative isolate overflow-hidden bg-[var(--indigo-950)]" aria-labelledby="overview-title">
       <Orbits variant="soft" />
+      <Ribbon className="top-[6%] right-[-14%] w-[min(520px,60vw)] opacity-50" />
       <div className="wrap relative">
         <div className="grid items-end gap-x-12 gap-y-5 tab:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
           <SectionHead id="overview-title" kicker={overview.kicker} title={overview.title} />

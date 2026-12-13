@@ -1,5 +1,6 @@
 import { asset } from "@/lib/asset";
 import { MAP_H as H, MAP_W as W, routes as buildRoutes } from "@/lib/map";
+import { Brick } from "../Decor";
 import { SectionHead } from "../Icons";
 import { Orbits } from "../Orbits";
 
@@ -13,6 +14,8 @@ export function RouteMap() {
   return (
     <section id="routes" data-anim-scope="below" className="band relative isolate overflow-hidden" aria-labelledby="routes-title">
       <Orbits variant="soft" />
+      <Brick n={4} speed={2.4} className="top-[12%] right-[3%] w-[54px] opacity-80 max-sm:hidden" />
+      <Brick n={2} speed={1.6} className="bottom-[6%] left-[2%] w-[48px] opacity-70" />
       <div className="wrap relative grid items-center gap-10 tab:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <div>
           <SectionHead

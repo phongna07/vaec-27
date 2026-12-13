@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { links, registration } from "@/content/site";
+import { Brick } from "../Decor";
 import { Check, External } from "../Icons";
 
 /** QR code is generated at build time from the Google Form link — always in sync with `links.register`. */
@@ -7,7 +8,9 @@ export async function Register() {
   const qr = await QRCode.toString(links.register, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#141552", light: "#ffffff" } });
 
   return (
-    <section id="register" data-anim-scope="below" className="band relative" aria-labelledby="register-title">
+    <section id="register" data-anim-scope="below" className="band relative isolate" aria-labelledby="register-title">
+      <Brick n={3} speed={1.2} className="top-[4%] right-[max(2vw,8px)] z-10 w-[clamp(64px,7vw,104px)]" />
+      <Brick n={1} speed={2} className="bottom-[2%] left-[max(1.5vw,6px)] z-10 w-[clamp(52px,5vw,84px)]" />
       <div className="wrap">
         <div
           className="edge relative isolate grid items-center gap-10 overflow-hidden rounded-[28px] p-[clamp(24px,5vw,64px)] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"

@@ -1,4 +1,5 @@
 import { dates, links, rules } from "@/content/site";
+import { Brick } from "../Decor";
 import { External, SectionHead } from "../Icons";
 import { Faq } from "./Faq";
 
@@ -9,6 +10,8 @@ export function Rules() {
   return (
     <section id="rules" className="band relative isolate overflow-hidden" aria-labelledby="rules-title">
       <div aria-hidden className="blob top-40 -left-40 h-[420px] w-[420px] bg-[#1442d1] opacity-20" />
+      <Brick n={3} speed={1.4} className="top-[44%] right-[2%] w-[clamp(56px,6vw,92px)] opacity-90" />
+      <Brick n={2} speed={2} className="top-[16%] right-[8%] w-[44px] opacity-60 max-sm:hidden" />
       <div className="wrap relative">
         <SectionHead id="rules-title" kicker="Rules & criteria" title={rules.title} />
 

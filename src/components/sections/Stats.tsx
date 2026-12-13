@@ -1,10 +1,12 @@
 import { stats } from "@/content/site";
+import { Brick } from "../Decor";
 import { SectionHead } from "../Icons";
 
 export function Stats() {
   return (
-    <section id="achievements" className="band" aria-labelledby="achievements-title">
-      <div className="wrap">
+    <section id="achievements" className="band relative isolate overflow-hidden" aria-labelledby="achievements-title">
+      <Brick n={4} speed={2.2} className="top-[14%] right-[6%] w-[60px] opacity-80" />
+      <div className="wrap relative">
         <SectionHead id="achievements-title" kicker="Since 2025" title="Built on a strong start" />
         <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-[22px] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-4" data-reveal="blocks">
           {stats.map((s) => (
