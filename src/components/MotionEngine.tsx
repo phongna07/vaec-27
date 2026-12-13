@@ -201,13 +201,14 @@ export default function MotionEngine() {
           base.forEach((p, i) => {
             gsap.set(p, { strokeDasharray: lengths[i], strokeDashoffset: lengths[i] });
           });
-          const tl = gsap.timeline({ scrollTrigger: once(el, "top 75%") });
-          tl.from(el.querySelectorAll("[data-land]"), { opacity: 0, duration: 1.2, ease: "power2.out" })
-            .from(el.querySelectorAll("[data-city]"), { opacity: 0, y: 10, duration: 0.5, stagger: 0.05, ease: REVEAL.ease }, "-=0.6")
-            .to(base, { strokeDashoffset: 0, duration: 1.4, stagger: 0.06, ease: "power2.inOut" }, "-=0.4")
-            .from(el.querySelectorAll("[data-label]"), { opacity: 0, y: 10, duration: 0.5, stagger: 0.04, ease: REVEAL.ease }, "-=1.2")
-            .from(el.querySelectorAll("[data-hanoi]"), { opacity: 0, y: 14, duration: 0.8, ease: REVEAL.ease }, "-=0.8")
-            .to(el.querySelectorAll("[data-flow]"), { opacity: 1, duration: 0.8 }, "-=0.3");
+          // Overlapping phases at absolute times so the whole map lands in ~1.4s, in step with the ~0.85s reveals elsewhere
+          const tl = gsap.timeline({ scrollTrigger: once(el, "top 85%") });
+          tl.from(el.querySelectorAll("[data-land]"), { opacity: 0, duration: 0.6, ease: "power2.out" }, 0)
+            .from(el.querySelectorAll("[data-hanoi]"), { opacity: 0, y: 14, duration: 0.6, ease: REVEAL.ease }, 0.15)
+            .from(el.querySelectorAll("[data-city]"), { opacity: 0, y: 10, duration: 0.45, stagger: 0.03, ease: REVEAL.ease }, 0.15)
+            .to(base, { strokeDashoffset: 0, duration: 0.8, stagger: 0.03, ease: "power2.inOut" }, 0.25)
+            .from(el.querySelectorAll("[data-label]"), { opacity: 0, y: 10, duration: 0.45, stagger: 0.025, ease: REVEAL.ease }, 0.3)
+            .to(el.querySelectorAll("[data-flow]"), { opacity: 1, duration: 0.5 }, 0.9);
         });
 
         /* --- split headlines: split lazily as headings approach viewport, then revert once revealed --- */
