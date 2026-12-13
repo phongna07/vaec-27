@@ -1,13 +1,9 @@
 {
-  // Static-only deploy: `pnpm run build` (next build with output: "export")
-  // writes plain HTML/CSS/JS to ./out, and Wrangler uploads it as static assets.
-  // Having this file stops `wrangler deploy` from auto-configuring OpenNext.
+  // Cloudflare Pages, static-only: `pnpm run build` (next build with
+  // output: "export") writes plain HTML/CSS/JS to ./out, which Pages serves
+  // as-is (404.html and dir/index.html routing are handled automatically).
   "$schema": "https://unpkg.com/wrangler@4.173.1/config-schema.json",
   "name": "vaec-27",
   "compatibility_date": "2026-12-08",
-  "assets": {
-    "directory": "./out",
-    "not_found_handling": "404-page",
-    "html_handling": "force-trailing-slash"
-  }
+  "pages_build_output_dir": "./out"
 }
