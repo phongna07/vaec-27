@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { hero } from "@/content/site";
+import { asset } from "@/lib/asset";
 import "./globals.css";
 
 /**
@@ -37,17 +39,35 @@ const text = localFont({
   ],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-const title = "VAEC 2027 · VinUniversity Asian High School Entrepreneurship Competition";
+const siteUrl = new URL(asset("/"), process.env.NEXT_PUBLIC_SITE_URL || "https://vaec-27.pages.dev");
+const title = `${hero.title} · ${hero.fullName}`;
+const socialTitle = `${hero.title} | High School Entrepreneurship Competition`;
 const description =
-  "Start early. Think big. Build real. A free entrepreneurship learning and pitching competition for high school students from Grade 9 upward across Vietnam and the Asia-Pacific. Finals at VinUniversity, April 10, 2027.";
+  "High school students across Asia-Pacific, from Grade 9 up, can take six free online classes and compete for a chance to pitch at VinUniversity.";
+
+const shareImage = {
+  url: new URL("brand/vaec-2027-share.png", siteUrl),
+  alt: "VAEC 2027 — VinUniversity Asian High School Entrepreneurship Competition",
+  width: 1200,
+  height: 630,
+  type: "image/png",
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: siteUrl,
+  alternates: { canonical: siteUrl },
   title,
   description,
-  openGraph: { title, description, type: "website", siteName: "VAEC 2027", locale: "en_US" },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: {
+    title: socialTitle,
+    description,
+    url: siteUrl,
+    images: [shareImage],
+    type: "website",
+    siteName: hero.title,
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image", title: socialTitle, description, images: [shareImage] },
 };
 
 export const viewport: Viewport = {

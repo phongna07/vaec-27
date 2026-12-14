@@ -15,7 +15,7 @@ pnpm build    # static site → out/
 
 | Env var | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Public URL, used for the Facebook/Zalo share image, e.g. `https://vaec.example.com` |
+| `NEXT_PUBLIC_SITE_URL` | Public origin for canonical and social sharing URLs. Defaults to `https://vaec-27.pages.dev`. |
 | `NEXT_PUBLIC_BASE_PATH` | Only if hosted in a sub-folder, e.g. `/vaec2027` (GitHub Pages project sites) |
 
 ## Updating content
