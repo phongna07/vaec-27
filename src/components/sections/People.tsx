@@ -23,15 +23,17 @@ function Avatar({ p, size = 96 }: { p: Person; size?: number }) {
   );
 }
 
-function Card({ p, kind, onOpen }: { p: Person; kind: string; onOpen: (p: Person, kind: string, el: HTMLButtonElement) => void }) {
+function Card({ p, kind, onOpen, wide }: { p: Person; kind: string; onOpen: (p: Person, kind: string, el: HTMLButtonElement) => void; wide?: boolean }) {
   return (
     <button
       type="button"
       onClick={(e) => onOpen(p, kind, e.currentTarget)}
-      className={`glass group relative w-full cursor-pointer px-3 py-5 text-inherit sm:p-6 transition-[transform,border-color,box-shadow] duration-300 hover:z-10 hover:-translate-y-1 hover:border-[rgba(188,193,251,.5)] hover:shadow-[0_24px_60px_-24px_rgba(20,66,209,.7)] focus-visible:-translate-y-1 flex flex-col items-center text-center`}
+      className={`glass group relative w-full cursor-pointer px-3 py-5 text-inherit sm:p-6 transition-[transform,border-color,box-shadow] duration-300 hover:z-10 hover:-translate-y-1 hover:border-[rgba(188,193,251,.5)] hover:shadow-[0_24px_60px_-24px_rgba(20,66,209,.7)] focus-visible:-translate-y-1 ${
+        wide ? "grid grid-cols-[auto_1fr] items-center gap-4 px-5 text-left sm:gap-5" : "flex flex-col items-center text-center"
+      }`}
     >
       <Avatar p={p} />
-      <div className="mt-4">
+      <div className={wide ? "" : "mt-4"}>
         <b className="block font-display text-[16px] font-bold text-white sm:text-[18px]">{p.name ?? "To be announced"}</b>
         <span className="mt-1 block text-[13px] text-mist sm:text-[14px]">{p.title}</span>
         <span className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-peach opacity-80 transition-opacity group-hover:opacity-100">View profile →</span>
@@ -85,17 +87,17 @@ export function People() {
 
         {(
           [
-            ["Judges", "Judge", people.judges],
-            ["Mentors", "Mentor", people.mentors],
+            ["Mentors", "Mentor", people.mentors, false],
+            ["Judges", "Judge", people.judges, true],
           ] as const
-        ).map(([heading, kind, list]) => (
+        ).map(([heading, kind, list, wide]) => (
           <div key={heading}>
             <h3 className="mt-14 mb-5 font-display text-[26px] font-bold" data-reveal="up">
               {heading}
             </h3>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" data-reveal="blocks">
+            <div className={`grid gap-3 sm:gap-4 ${wide ? "md:grid-cols-2" : "grid-cols-2 lg:grid-cols-4"}`} data-reveal="blocks">
               {list.map((p, i) => (
-                <Card key={i} p={p} kind={kind} onOpen={open} />
+                <Card key={i} p={p} kind={kind} onOpen={open} wide={wide} />
               ))}
             </div>
           </div>

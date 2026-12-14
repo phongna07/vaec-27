@@ -27,7 +27,12 @@ export function Footer() {
               PIVOT
             </p>
             <h2 className="chroma font-display text-[clamp(40px,6.4vw,84px)] leading-[1] font-extrabold tracking-[-0.035em]" data-reveal="split">
-              {footer.headline}
+              {footer.headline.map((line, i) => (
+                <span key={line}>
+                  {i > 0 && <br />}
+                  {line}
+                </span>
+              ))}
             </h2>
           </div>
           <a className="btn btn-primary shrink-0 !min-h-[58px] !px-8 !text-[18px]" href={links.register} target="_blank" rel="noopener" data-reveal="up">

@@ -24,7 +24,7 @@ export const links = {
 };
 
 export const contact = {
-  email: "vnec.vinuni@gmail.com",
+  email: "vaec2027@gmail.com",
   phones: [
     { number: "0813 374 943", name: "Marc Kramer" },
     { number: "0522 210 093", name: "Ms Trang" },
@@ -144,19 +144,19 @@ export const hallOfFame: {
 export const overview = {
   kicker: "Overview",
   title: "Your journey from idea to pitch",
-  lead: "A learning and pitching program for high school students across Vietnam and the Asia-Pacific, run by Vinnovation, the VinUniversity Entrepreneurship Club, with faculty advisor Marc Kramer.",
+  lead: "A learning and pitching program for high school students across Vietnam and the Asia-Pacific, run by Vinnovation, the VinUniversity Innovation & Entrepreneurship Club, with faculty advisor Marc Kramer.",
   whoCanJoin: [
     { text: "High school students from Grade 9 upward (or equivalent)" },
-    { text: "Students from Vietnam and APAC economies" },
-    { text: "Compete as a team, all work in English. Team size:", tba: true },
+    { text: "Students from Vietnam and Asian economies" },
+    { text: "Compete as a team of 2–5 people, all work in English" },
     { text: "Members under 18 need parent or guardian consent" },
   ] as { text: string; tba?: boolean }[],
   format: [
     { label: "Round 1 (online)", text: "submit a pitch deck in English" },
-    { label: "Semifinal (Top 20)", text: "workshops, mentor and faculty guidance, semifinal evaluation" },
+    { label: "Semifinal (Top 30)", text: "workshops, mentor and faculty guidance, semifinal evaluation" },
     {
-      label: "Finals (Top 10, in person)",
-      text: "live pitch at VinUniversity to investors, entrepreneurs and academics. Travel and hospitality details are sent to finalists. Pitch length + Q&A:",
+      label: "Finals (Top 15, in person)",
+      text: "live pitch at VinUniversity to investors, entrepreneurs and academics. Pitch and Q&A length:",
       tba: true,
     },
   ] as { label: string; text: string; tba?: boolean }[],
@@ -166,8 +166,8 @@ export const overview = {
 export const timeline = [
   { date: "Nov 29, 2026 – Jan 3, 2027", start: "2026-11-29", end: "2027-01-04", stage: "Launch & Learning Series", text: "Six free one-hour Sunday online classes, idea prompts and resources" },
   { date: "By Feb 21, 2027", start: "2027-01-04", end: "2027-02-22", stage: "Round 1 submission", text: "Teams submit an English pitch deck for their venture" },
-  { date: "Mar 1, 2027", start: "2027-02-22", end: "2027-03-02", stage: "Top 20 Semifinalists announced", text: "Workshops and guidance from mentors and faculty" },
-  { date: "Mar 15, 2027", start: "2027-03-02", end: "2027-03-16", stage: "Top 10 Finalists announced", text: "Pitch feedback and preparation for the live Finals" },
+  { date: "Mar 1, 2027", start: "2027-02-22", end: "2027-03-02", stage: "Top 30 Semifinalists announced", text: "A workshop with an experienced mentor" },
+  { date: "Mar 15, 2027", start: "2027-03-02", end: "2027-03-16", stage: "Top 15 Finalists announced", text: "Training sessions with mentors to prepare for the live Finals" },
   { date: "Sat, Apr 10, 2027", start: "2027-03-16", end: "2027-04-11", stage: "Finals at VinUniversity", text: "Live pitches to judges, awards and networking" },
   { date: "After the Finals", start: "2027-04-11", end: "2099-01-01", stage: "Recognition", text: "Certificates, winner stories and continued community" },
 ];
@@ -178,7 +178,7 @@ export const timeline = [
 export const rules = {
   title: "Rules, prizes and how you are judged",
   challenge:
-    "Identify a meaningful real-world problem facing communities, industries or societies in Vietnam or the Asia-Pacific. Then propose an innovative, scalable venture that delivers practical, measurable value. Ideas can come from business, technology and AI, healthcare, sustainability or social innovation.",
+    "Identify a meaningful real-world problem facing communities, industries or societies in Vietnam or Asia. Then propose an innovative, scalable venture that delivers practical, measurable value. Ideas can come from business, technology and AI, healthcare, sustainability or social innovation.",
   deck: [
     { name: "Executive Summary", text: "the problem, solution, target market and value proposition in brief" },
     { name: "Problem", text: "the pain point or market gap, backed by real data or insights" },
@@ -190,8 +190,8 @@ export const rules = {
   ],
   meta: [
     { k: "File format", v: "PDF" },
-    { k: "Page limit", v: undefined },
     { k: "File name", v: "TeamName_VAEC2027.pdf" },
+    { k: "Page limit", v: undefined },
     { k: "Submit via", v: undefined },
     { k: "Deadline", v: "February 21, 2027, 11:59 PM (GMT+7)" },
   ] as { k: string; v?: string }[],
@@ -206,18 +206,26 @@ export const rules = {
   ],
   criteriaNote:
     "A judging panel scores every team with the same rubric. Conflict-of-interest checks and AI-assisted review may support the human judges.",
-  /** Prizes & benefits — one card each. `tba` adds a "To be announced" tag. */
-  prizes: [
-    { title: "Free learning", text: "Six Sunday online classes on problem validation, market research, business models, financials and pitching, plus college-led webinars." },
-    { title: "Mentorship", text: "Top 20 and Top 10 teams work with entrepreneurs, industry experts and VinUni faculty through workshops, office hours and pitch feedback." },
-    { title: "Campus experience", text: "Top 10 finalists pitch live at VinUniversity and join networking sessions." },
-    { title: "Cash prizes", text: "For overall winners and finalist support.", tba: "Amounts to be announced" },
-    { title: "Certificates", text: "For qualifying participants, semifinalists and finalists." },
-  ] as { title: string; text: string; tba?: string }[],
+  /** Prizes & benefits — stepped tiers; each tier includes everything before it. `tba` adds a tag. */
+  tiers: [
+    { label: "Everyone", title: "All registered teams", items: [{ b: "Free learning:", t: "online classes on the basics of building a venture" }] },
+    { label: "Top 30", title: "Semifinalists", items: [{ b: "1 workshop", t: "with an experienced mentor" }, { b: "Certificates", t: "" }] },
+    {
+      label: "Top 15",
+      title: "Finalists",
+      items: [
+        { b: "2+ training sessions", t: "with a mentor" },
+        { b: "Cash prizes", t: "for winning teams", tba: "Amounts TBA" },
+        { b: "Certificates", t: "" },
+        { b: "Campus experience:", t: "pitch live at VinUniversity" },
+      ],
+    },
+  ] as { label: string; title: string; items: { b: string; t: string; tba?: string }[] }[],
   list: [
     "All materials must be in English.",
     "Work must be original and created by the team. Plagiarism, fabricated data or misrepresentation leads to disqualification.",
-    "Late, incomplete or wrongly formatted submissions may not be accepted.",
+    "Follow the official file format, size limits and naming. Late, incomplete or wrongly formatted submissions may not be accepted.",
+    "Submit only through the official channel, before the deadline.",
     "By registering, teams (and parents or guardians for minors) agree to the data-handling terms and to the use of names, photos, videos and pitch content for competition purposes.",
     "The Organizing Committee verifies eligibility and makes final decisions on acceptance and advancement.",
   ],
@@ -225,14 +233,14 @@ export const rules = {
 
 /** FAQ — `tba` appends a "To be announced" tag after the answer. */
 export const faq: { q: string; a: string; tba?: boolean }[] = [
-  { q: "Is it free to join?", a: "All six classes are free. Entry fee:", tba: true },
+  { q: "Is it free to join?", a: "All six classes are free. Entry fee details will be announced." },
   { q: "I'm in Grade 9. Can I join?", a: "Yes. VAEC 2027 is open from Grade 9 upward." },
   { q: "I'm not in Vietnam. Can I join?", a: "Yes. Students from Asian economies are welcome, and Round 1 is fully online." },
-  { q: "How many people per team?", a: "Team size, and whether members can be from different schools:", tba: true },
+  { q: "How many people per team?", a: "Each team has 2 to 5 people." },
   { q: "Do I need a business background?", a: "No. The classes cover the basics, and ideas from tech, health, sustainability and social impact are all welcome." },
-  { q: "Do I have to attend the classes?", a: "Attendance rules and class recordings:", tba: true },
-  { q: "Who pays for finalists' travel?", a: "Travel and hospitality details are sent to finalists by the Organizing Committee." },
-  { q: "Can I use AI tools?", a: "All work must be the team's own. AI tools policy:", tba: true },
+  { q: "Do I have to attend the classes?", a: "Attendance rules and recordings will be announced." },
+  { q: "Who pays for finalists' travel?", a: "Official information will be updated soon." },
+  { q: "Can I use AI tools?", a: "The policy will be announced. All work must be the team's own." },
   { q: "Where can I ask more questions?", a: "See the contacts at the bottom of this page." },
 ];
 
@@ -245,17 +253,17 @@ export type Person = { name?: string; title: string; initials?: string; role?: s
 const marc: Person = {
   name: "Marc Kramer",
   initials: "MK",
-  role: "Mentor",
-  title: "Senior Lecturer in Entrepreneurship, VinUniversity; Founder & Faculty Advisor, VAEC",
-  bio: "Serial entrepreneur and founder of VAEC. Guides the competition's strategy, academic quality and mentor network.",
+  role: "Mentor & Judge",
+  title: "Senior Lecturer in Entrepreneurship, VinUniversity · Founder & Faculty Advisor, VAEC",
+  bio: "Serial entrepreneur and founder of VAEC. Guides the competition's strategy, academic quality and mentor network, and sits on the judging panel.",
   link: "https://en.wikipedia.org/wiki/Marc_Kramer",
 };
 
 export const people = {
   title: "Learn from people who build",
   lead: "Investors, entrepreneurs, industry professionals and VinUniversity faculty score submissions, run workshops and coach finalists before Finals Day.",
-  judges: Array.from({ length: 4 }, (): Person => ({ title: "Investor, entrepreneur or academic" })),
-  mentors: [marc, ...Array.from({ length: 3 }, (): Person => ({ title: "Entrepreneur or industry expert" }))],
+  mentors: [marc, ...Array.from({ length: 15 }, (): Person => ({ title: "Entrepreneur or industry expert" }))],
+  judges: [marc, ...Array.from({ length: 9 }, (): Person => ({ title: "Investor, entrepreneur or academic" }))],
   notice: "Our 2027 judges and mentors will be announced soon. Follow our Facebook page for updates.",
 };
 
@@ -263,8 +271,9 @@ export const people = {
 /* Footer                                                              */
 /* ------------------------------------------------------------------ */
 export const footer = {
-  headline: "Your first venture starts here.",
-  organizedBy: ["Vinnovation, VinUniversity Entrepreneurship Club", "VinUniversity, Hanoi, Vietnam"],
+  /** Footer slogan — one entry per line. */
+  headline: ["PIVOT the venture.", "Brighten the future."],
+  organizedBy: ["Vinnovation, VinUniversity Innovation & Entrepreneurship Club"],
   copyright: "© 2027 VAEC, VinUniversity.",
 };
 

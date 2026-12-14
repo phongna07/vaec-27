@@ -104,15 +104,16 @@ export function Rules() {
           <h3 className="font-display text-[clamp(28px,3.4vw,42px)] font-extrabold" data-reveal="split">
             Prizes &amp; benefits
           </h3>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-6" data-reveal="blocks">
-            {rules.prizes.map((p, i) => {
-              const hot = p.title === "Cash prizes";
+          <p className="mt-3 text-mist" data-reveal="up">
+            The further you go, the more you get. Every tier includes everything in the tiers before it.
+          </p>
+          <div className="mt-10 grid items-end gap-4 md:grid-cols-3" data-reveal="blocks">
+            {rules.tiers.map((t, i) => {
+              const hot = i === rules.tiers.length - 1;
               return (
                 <article
-                  key={p.title}
-                  className={`group relative overflow-hidden rounded-[22px] p-7 ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${
-                    hot ? "" : "glass glass-hover"
-                  } ${i === rules.prizes.length - 1 && rules.prizes.length % 2 ? "sm:max-lg:col-span-2" : ""}`}
+                  key={t.label}
+                  className={`group relative overflow-hidden rounded-[22px] p-7 ${hot ? "md:min-h-[370px]" : `glass glass-hover ${i === 0 ? "md:min-h-[240px]" : "md:min-h-[300px]"}`}`}
                   style={hot ? { background: "linear-gradient(160deg,#ffb43e 0%,#f47d29 38%,#fc6c40 64%,#da3a41 100%)", boxShadow: "0 30px 70px -30px rgba(252,108,64,.75)" } : undefined}
                 >
                   {hot && <span aria-hidden className="blob -top-20 -right-10 h-56 w-56 bg-[#ffe4ab] opacity-40" />}
@@ -124,9 +125,15 @@ export function Rules() {
                   >
                     0{i + 1}
                   </span>
-                  <h4 className="relative font-display text-[22px] font-bold">{p.title}</h4>
-                  <p className={`relative mt-2.5 max-w-[46ch] text-[15.5px] ${hot ? "text-white/90" : "text-mist"}`}>{p.text}</p>
-                  {p.tba && <span className={`tba relative mt-4 ${hot ? "!border-white/40 !bg-white/15 !text-white" : ""}`}>{p.tba}</span>}
+                  <span className={`relative inline-block rounded-full px-3.5 py-1 font-display text-[13px] font-extrabold ${hot ? "bg-white text-red" : "bg-white/10 text-peach"}`}>{t.label}</span>
+                  <h4 className="relative mt-4 font-display text-[22px] font-bold">{t.title}</h4>
+                  <ul className="relative mt-4 grid gap-2.5 text-[15.5px]">
+                    {t.items.map((it) => (
+                      <li key={it.b} className={hot ? "text-white/90" : "text-mist"}>
+                        <b className="text-white">{it.b}</b> {it.t} {it.tba && <span className={`tba ml-1 ${hot ? "!border-white/40 !bg-white/15 !text-white" : ""}`}>{it.tba}</span>}
+                      </li>
+                    ))}
+                  </ul>
                 </article>
               );
             })}
