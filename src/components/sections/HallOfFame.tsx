@@ -16,10 +16,15 @@ export function HallOfFame() {
   const [playing, setPlaying] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const mounted = useRef(false);
   const data = hallOfFame.find((y) => y.year === year)!;
 
-  // cross-fade the panel when switching year
+  // cross-fade the panel when switching year (skip initial mount while offscreen)
   useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
     const el = panel.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     el.animate(

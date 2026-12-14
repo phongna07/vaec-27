@@ -7,7 +7,16 @@ export function Footer() {
   return (
     <footer id="contact" data-anim-scope="below" className="band relative isolate overflow-hidden !pb-10 bg-[var(--night)]">
       {/* official key-visual background, blended in from the section above */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-[50%_70%] bg-no-repeat opacity-90" style={{ backgroundImage: `url(${asset("/brand/kv/background.webp")})` }} />
+      <div
+        aria-hidden
+        className="footer-bg pointer-events-none absolute inset-0 -z-10 bg-cover bg-[50%_70%] bg-no-repeat opacity-90"
+        style={
+          {
+            "--bg-sm": `url(${asset("/brand/kv/background-sm.webp")})`,
+            "--bg-lg": `url(${asset("/brand/kv/background.webp")})`,
+          } as React.CSSProperties
+        }
+      />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,var(--night)_0%,rgba(13,10,48,0.35)_30%,rgba(13,10,48,0.55)_62%,rgba(13,10,48,0.92)_100%)]" />
       <Brick n={3} speed={1.2} className="top-[10%] right-[8%] w-[clamp(60px,6.5vw,100px)]" />
       <Brick n={1} speed={2} className="top-[34%] right-[30%] w-[clamp(40px,4vw,64px)] opacity-80 max-md:hidden" />
@@ -31,9 +40,9 @@ export function Footer() {
             <h3 className="font-display text-[16px] font-bold tracking-wide text-blush">Organized by</h3>
             <div className="mt-5 flex items-end gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={asset("/brand/vinnovation.svg")} alt="Vinnovation" width={445} height={93} className="h-6 w-auto" loading="lazy" />
+              <img src={asset("/brand/vinnovation.svg")} alt="Vinnovation" width={445} height={93} className="h-6 w-auto" loading="lazy" decoding="async" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={asset("/brand/vinuniversity.svg")} alt="VinUniversity" width={175} height={108} className="h-10 w-auto" loading="lazy" />
+              <img src={asset("/brand/vinuniversity.svg")} alt="VinUniversity" width={175} height={108} className="h-10 w-auto" loading="lazy" decoding="async" />
             </div>
             <ul className="mt-5 grid gap-2 text-[15px] text-mist">
               {footer.organizedBy.map((o) => (

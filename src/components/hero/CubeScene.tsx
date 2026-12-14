@@ -402,34 +402,38 @@ export default function CubeScene({ onReady, satellites = true, distance = 10.5 
       }
       updateLayerMatrices(0);
 
-      // Satellites as 1 single InstancedMesh sharing the same glass material
-      const satBlocks: PlacedBlock[] = SATELLITES.map((it, i) => ({
-        px: it.p[0],
-        py: it.p[1],
-        pz: it.p[2],
-        sx: it.s,
-        sy: it.s,
-        sz: it.s,
-        look: {
-          colors: FAMILIES[it.f],
-          dir: DIRS[i % DIRS.length],
-          streak: 0.35,
-          glow: 0.55,
-        },
-        seed: i * 0.37,
-      }));
-      const satGeom = buildInstancedGeometry(unitBox, satBlocks);
-      disposableGeoms.push(satGeom);
-      const satMesh = new InstancedMesh(satGeom, glassMat, satBlocks.length);
-      satMesh.frustumCulled = false;
-      satMesh.visible = satellites;
-      scene.add(satMesh);
+      // Satellites as 1 single InstancedMesh sharing the same glass material (skip GPU allocation when disabled)
+      let satMesh: InstancedMesh | null = null;
+      let satOffsets: number[] = [];
+      let satAngles: { x: number; y: number; z: number }[] = [];
 
-      const satOffsets = SATELLITES.map((_, i) => 1.7 + i * 2.13);
-      const satAngles = SATELLITES.map((it) => ({ x: it.r[0], y: it.r[1], z: it.r[2] }));
+      if (satellites) {
+        const satBlocks: PlacedBlock[] = SATELLITES.map((it, i) => ({
+          px: it.p[0],
+          py: it.p[1],
+          pz: it.p[2],
+          sx: it.s,
+          sy: it.s,
+          sz: it.s,
+          look: {
+            colors: FAMILIES[it.f],
+            dir: DIRS[i % DIRS.length],
+            streak: 0.35,
+            glow: 0.55,
+          },
+          seed: i * 0.37,
+        }));
+        const satGeom = buildInstancedGeometry(unitBox, satBlocks);
+        disposableGeoms.push(satGeom);
+        satMesh = new InstancedMesh(satGeom, glassMat, satBlocks.length);
+        satMesh.frustumCulled = false;
+        scene.add(satMesh);
+        satOffsets = SATELLITES.map((_, i) => 1.7 + i * 2.13);
+        satAngles = SATELLITES.map((it) => ({ x: it.r[0], y: it.r[1], z: it.r[2] }));
+      }
 
       const updateSatellites = (elapsed: number, dt: number, reduced: boolean) => {
-        if (!satellites) return;
+        if (!satMesh) return;
         for (let i = 0; i < SATELLITES.length; i++) {
           const it = SATELLITES[i];
           const a = satAngles[i];
@@ -459,7 +463,7 @@ export default function CubeScene({ onReady, satellites = true, distance = 10.5 
       const spin = { x: 0, y: 0 };
       const tilt = { x: 0, y: 0 };
       let dragging = false;
-      let lastPointer = { x: 0, y: 0, t: 0 };
+      const lastPointer = { x: 0, y: 0, t: 0 };
 
       const layerAngles = [0, 0, 0];
       let twist: { layer: number; dir: 1 | -1; startAngle: number; t: number } | null = null;
@@ -609,14 +613,18 @@ export default function CubeScene({ onReady, satellites = true, distance = 10.5 
         spin.x += dy * 0.006;
         vel.y = dx * 0.009;
         vel.x = dy * 0.004;
-        lastPointer = { x: e.clientX, y: e.clientY, t: performance.now() };
+        lastPointer.x = e.clientX;
+        lastPointer.y = e.clientY;
+        lastPointer.t = performance.now();
         if (reduced) wakeLoop();
       };
 
       const onPointerDown = (e: PointerEvent) => {
         dragging = true;
         vel.x = vel.y = 0;
-        lastPointer = { x: e.clientX, y: e.clientY, t: performance.now() };
+        lastPointer.x = e.clientX;
+        lastPointer.y = e.clientY;
+        lastPointer.t = performance.now();
         canvas.setPointerCapture(e.pointerId);
         canvas.style.cursor = "grabbing";
         if (reduced) wakeLoop();
@@ -683,9 +691,14 @@ export default function CubeScene({ onReady, satellites = true, distance = 10.5 
         if (disposed) return;
         compiled = true;
         renderer.render(scene, camera);
-        setReady(true);
-        onReady?.();
-        syncLoop();
+        // Yield 1 frame after GPU buffer/texture upload before starting the CSS cross-fade
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          if (disposed) return;
+          setReady(true);
+          onReady?.();
+          syncLoop();
+        });
       };
 
       if (typeof renderer.compileAsync === "function") {

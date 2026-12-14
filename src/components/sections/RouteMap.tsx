@@ -3,6 +3,7 @@ import { MAP_H as H, MAP_W as W, routes as buildRoutes } from "@/lib/map";
 import { Brick } from "../Decor";
 import { SectionHead } from "../Icons";
 import { Orbits } from "../Orbits";
+import { RouteMapCanvas } from "./RouteMapCanvas";
 
 /** Labels that should sit on the left of their dot to avoid collisions. */
 const LEFT = new Set(["Bangkok", "Kuala Lumpur", "Tokyo", "Seoul"]);
@@ -10,6 +11,7 @@ const LEFT = new Set(["Bangkok", "Kuala Lumpur", "Tokyo", "Seoul"]);
 export function RouteMap() {
   const { list: routes, hx, hy } = buildRoutes();
   const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
+  const flowRoutes = routes.map(({ x, y, cx, cy, len }) => ({ x, y, cx, cy, len }));
 
   return (
     <section id="routes" data-anim-scope="below" className="band relative isolate overflow-hidden" aria-labelledby="routes-title">
@@ -48,67 +50,24 @@ export function RouteMap() {
           aria-label="Map of Asia with flight routes from Ho Chi Minh City, Da Nang, Bangkok, Kuala Lumpur, Singapore, Jakarta, Manila, Hong Kong, Taipei, Seoul and Tokyo converging on Hanoi, where the Finals take place at VinUniversity on April 10."
         >
           <div className="relative" style={{ aspectRatio: `${W} / ${H}` }}>
-            {/* real Natural Earth land layer, generated at build time → /map/asia.svg */}
-            {/* Radial edge fade sits only on the static land image so animated SVG routes never re-composite the mask */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              data-land
-              src={asset("/map/asia.svg")}
-              alt=""
-              width={W}
-              height={H}
-              decoding="async"
-              className="absolute inset-0 h-full w-full"
-              style={{
-                maskImage: "radial-gradient(75% 70% at 50% 50%, #000 62%, transparent 100%)",
-                WebkitMaskImage: "radial-gradient(75% 70% at 50% 50%, #000 62%, transparent 100%)",
-              }}
-            />
-            <svg data-map-svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
-              <defs>
-                <linearGradient id="routeGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="0">
-                  <stop offset="0" stopColor="#52B5E9" />
-                  <stop offset="1" stopColor="#1AEEFA" />
-                </linearGradient>
-                <radialGradient id="hanoiGlow">
-                  <stop offset="0" stopColor="#FC2F4D" stopOpacity=".55" />
-                  <stop offset="1" stopColor="#FC2F4D" stopOpacity="0" />
-                </radialGradient>
-                <radialGradient id="flightDot">
-                  <stop offset="0" stopColor="#fff" stopOpacity="1" />
-                  <stop offset="42%" stopColor="#fff" stopOpacity=".9" />
-                  <stop offset="70%" stopColor="#8F99F6" stopOpacity=".35" />
-                  <stop offset="100%" stopColor="#1AEEFA" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-
-              {/* routes: a faint solid trail that draws in, plus flowing dashes + "flights" */}
-              {routes.map((r, i) => (
-                <g key={r.name}>
-                  <path id={`route-${i}`} d={r.d} data-route fill="none" stroke="#5865F2" strokeOpacity=".45" strokeWidth="1.1" />
-                  <path d={r.d} data-flow className="route-flow" />
-                  <circle r="6.5" fill="url(#flightDot)" data-flow>
-                    <animateMotion dur={`${(2.2 + r.len / 260).toFixed(2)}s`} begin={`${(-i * 0.37).toFixed(2)}s`} repeatCount="indefinite" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".45 0 .55 1">
-                      <mpath href={`#route-${i}`} />
-                    </animateMotion>
-                  </circle>
-                </g>
-              ))}
-
-              {routes.map((r) => (
-                <g key={`dot-${r.name}`} data-city>
-                  <circle cx={r.x} cy={r.y} r="9" fill="#52B5E9" fillOpacity=".25" />
-                  <circle cx={r.x} cy={r.y} r="4.6" fill="#fff" />
-                </g>
-              ))}
-
-              <g data-hanoi>
-                <circle cx={hx} cy={hy} r="46" fill="url(#hanoiGlow)" />
-                <circle className="hanoi-ring" cx={hx} cy={hy} r="10" fill="none" stroke="#FC2F4D" strokeWidth="1.6" />
-                <circle className="hanoi-ring r2" cx={hx} cy={hy} r="10" fill="none" stroke="#FC2F4D" strokeWidth="1.6" />
-                <circle cx={hx} cy={hy} r="9.5" fill="#DA3A41" stroke="#fff" strokeWidth="3.2" />
-              </g>
-            </svg>
+            {/* Unified GPU-backed 2D canvas: pre-bakes /map/asia.svg + radial mask offscreen
+                during idle, then renders land fade, route draw-in, city dots, Hanoi rings,
+                flowing dashes and flight orbs in a single pass with zero SVG repaints. */}
+            <RouteMapCanvas landSrc={asset("/map/asia.svg")} routes={flowRoutes} hx={hx} hy={hy} width={W} height={H} />
+            <noscript>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={asset("/map/asia.svg")}
+                alt=""
+                width={W}
+                height={H}
+                className="absolute inset-0 h-full w-full"
+                style={{
+                  maskImage: "radial-gradient(75% 70% at 50% 50%, #000 62%, transparent 100%)",
+                  WebkitMaskImage: "radial-gradient(75% 70% at 50% 50%, #000 62%, transparent 100%)",
+                }}
+              />
+            </noscript>
 
             {/* HTML labels keep a readable size at any map width */}
             {routes.map((r) => (

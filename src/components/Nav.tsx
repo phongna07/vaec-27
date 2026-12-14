@@ -52,8 +52,11 @@ export function Nav() {
     const onScroll = () => {
       if (!rafId) rafId = requestAnimationFrame(syncScroll);
     };
-    const ro = new ResizeObserver(() => {
-      measure();
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      const h = entry?.borderBoxSize?.[0]?.blockSize ?? entry?.contentRect.height;
+      if (h) maxScroll = Math.max(0, h - window.innerHeight);
+      else measure();
       onScroll();
     });
     ro.observe(document.documentElement);
@@ -70,10 +73,11 @@ export function Nav() {
   }, []);
 
   useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, []);
+  }, [open]);
 
   return (
     <header
@@ -86,14 +90,14 @@ export function Nav() {
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1340px] items-center gap-4 px-[max(5vw,16px)]">
         <a href="#home" className="mr-auto flex items-center gap-3 no-underline" aria-label="VAEC 2027 home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={asset("/brand/kv/rubik-mark.webp")} alt="" width={128} height={128} className="h-10 w-10 drop-shadow-[0_0_14px_rgba(244,125,41,0.5)]" />
+          <img src={asset("/brand/kv/rubik-mark.webp")} alt="" width={128} height={128} decoding="async" className="h-10 w-10 drop-shadow-[0_0_14px_rgba(244,125,41,0.5)]" />
           <span className="flex flex-col leading-none">
             <span className="font-display text-[19px] font-extrabold tracking-[-0.01em]">VAEC</span>
             <span className="font-display text-[11px] font-semibold tracking-[0.32em] text-lavender">2027</span>
           </span>
           <span className="mx-1 hidden h-7 w-px bg-white/20 sm:block" aria-hidden />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={asset("/brand/vinnovation.svg")} alt="Vinnovation" width={445} height={93} className="hidden h-[18px] w-auto opacity-90 sm:block" />
+          <img src={asset("/brand/vinnovation.svg")} alt="Vinnovation" width={445} height={93} decoding="async" className="hidden h-[18px] w-auto opacity-90 sm:block" />
         </a>
 
         <button

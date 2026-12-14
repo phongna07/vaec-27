@@ -20,6 +20,8 @@ export function Ribbon({ className = "", flip = false }: { className?: string; f
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={asset("/brand/kv/ribbon.webp")}
+      srcSet={`${asset("/brand/kv/ribbon-sm.webp")} 480w, ${asset("/brand/kv/ribbon.webp")} 900w`}
+      sizes="(max-width: 900px) 60vw, 520px"
       alt=""
       aria-hidden
       width={900}

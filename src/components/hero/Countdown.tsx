@@ -5,10 +5,12 @@ import { dates } from "@/content/site";
 
 type Parts = { d: number; h: number; m: number; s: number; finals: boolean };
 
+const DEADLINE_MS = Date.parse(dates.round1Deadline);
+const FINALS_MS = Date.parse(dates.finals);
+
 function compute(now: number): Parts {
-  const deadline = Date.parse(dates.round1Deadline);
-  const finals = now > deadline;
-  const target = finals ? Date.parse(dates.finals) : deadline;
+  const finals = now > DEADLINE_MS;
+  const target = finals ? FINALS_MS : DEADLINE_MS;
   const t = Math.max(0, Math.floor((target - now) / 1000));
   return { d: Math.floor(t / 86400), h: Math.floor((t % 86400) / 3600), m: Math.floor((t % 3600) / 60), s: t % 60, finals };
 }

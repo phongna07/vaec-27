@@ -12,7 +12,16 @@ export function Hero() {
       className="relative isolate overflow-hidden px-[max(5vw,16px)] pt-[calc(var(--header-h)+clamp(24px,5vw,56px))] pb-[clamp(56px,7vw,96px)]"
     >
       {/* official key-visual background; the light burst sits behind the cube on desktop */}
-      <div aria-hidden className="hero-bg pointer-events-none absolute inset-0 -z-10" style={{ backgroundImage: `url(${asset("/brand/kv/background.webp")})` }} />
+      <div
+        aria-hidden
+        className="hero-bg pointer-events-none absolute inset-0 -z-10"
+        style={
+          {
+            "--bg-sm": `url(${asset("/brand/kv/background-sm.webp")})`,
+            "--bg-lg": `url(${asset("/brand/kv/background.webp")})`,
+          } as React.CSSProperties
+        }
+      />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(13,10,48,0.82)_0%,rgba(13,10,48,0.5)_42%,transparent_68%),linear-gradient(180deg,transparent_70%,var(--night)_100%)] max-tab:bg-[linear-gradient(180deg,transparent_25%,rgba(13,10,48,0.7)_55%,var(--night)_100%)]" />
 
       <div className="wrap relative grid items-center gap-x-8 gap-y-2 tab:min-h-[calc(100svh-var(--header-h)-80px)] tab:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
@@ -25,15 +34,25 @@ export function Hero() {
           {/* logo chain, as in the identity kit: no divider, marks bottom-aligned */}
           <div className="hero-enter mb-5 flex items-end gap-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/brand/vinnovation.svg")} alt="Vinnovation" width={445} height={93} fetchPriority="high" decoding="async" className="h-[24px] w-auto sm:h-[30px]" />
+            <img src={asset("/brand/vinnovation.svg")} alt="Vinnovation" width={445} height={93} decoding="async" className="h-[24px] w-auto sm:h-[30px]" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/brand/vinuniversity.svg")} alt="VinUniversity" width={175} height={108} fetchPriority="high" decoding="async" className="h-[30px] w-auto sm:h-[38px]" />
+            <img src={asset("/brand/vinuniversity.svg")} alt="VinUniversity" width={175} height={108} decoding="async" className="h-[30px] w-auto sm:h-[38px]" />
           </div>
           <p className="sr-only">{hero.presenter}</p>
 
           <h1 className="hero-enter font-display" style={{ animationDelay: "0.06s" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/brand/kv/vaec.webp")} alt={hero.title} width={820} height={243} decoding="async" className="-ml-[3%] h-auto w-[clamp(200px,22vw,300px)]" />
+            <img
+              src={asset("/brand/kv/vaec.webp")}
+              srcSet={`${asset("/brand/kv/vaec-sm.webp")} 480w, ${asset("/brand/kv/vaec.webp")} 820w`}
+              sizes="(max-width: 900px) 240px, 300px"
+              alt={hero.title}
+              width={820}
+              height={243}
+              fetchPriority="high"
+              decoding="async"
+              className="-ml-[3%] h-auto w-[clamp(200px,22vw,300px)]"
+            />
             <span className="chroma mt-2 block text-[clamp(22px,2.5vw,36px)] leading-[1.1] font-bold tracking-[-0.035em] text-white">
               {hero.titleLines[0]}
             </span>

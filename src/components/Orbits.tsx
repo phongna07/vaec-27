@@ -15,7 +15,7 @@ export function Orbits({ className = "", variant = "hero" }: { className?: strin
   const lens = `lens-${uid}`;
 
   return (
-    <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
+    <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden [contain:strict] ${className}`}>
       {/* colour field */}
       <div
         className="absolute inset-0"
@@ -52,7 +52,7 @@ export function Orbits({ className = "", variant = "hero" }: { className?: strin
       <div className={`absolute inset-x-0 top-1/2 h-full -translate-y-1/2 ${strong ? "max-h-[1200px]" : "max-h-[1100px]"}`}>
         {/* Ring 1 — root SVG rotation is hardware-composited across Chromium & WebKit */}
         <svg
-          className="anim absolute inset-0 h-full w-full overflow-visible will-change-transform"
+          className="anim absolute inset-0 h-full w-full"
           style={{ animation: "orbit 70s linear infinite" }}
           viewBox="0 0 1600 1000"
           preserveAspectRatio="xMidYMid slice"
@@ -72,7 +72,7 @@ export function Orbits({ className = "", variant = "hero" }: { className?: strin
 
         {/* Ring 2 */}
         <svg
-          className="anim absolute inset-0 h-full w-full overflow-visible will-change-transform"
+          className="anim absolute inset-0 h-full w-full"
           style={{ animation: "orbit 95s linear infinite reverse" }}
           viewBox="0 0 1600 1000"
           preserveAspectRatio="xMidYMid slice"

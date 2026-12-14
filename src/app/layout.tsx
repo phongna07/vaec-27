@@ -9,6 +9,7 @@ import "./globals.css";
 const display = localFont({
   variable: "--font-lifeless",
   display: "swap",
+  preload: false,
   src: [
     { path: "./fonts/lifeless-semibold.woff2", weight: "600", style: "normal" },
     { path: "./fonts/lifeless-bold.woff2", weight: "700", style: "normal" },
@@ -26,6 +27,7 @@ const display = localFont({
 const text = localFont({
   variable: "--font-gsf",
   display: "swap",
+  preload: false,
   src: [
     { path: "./fonts/gsf-light.woff2", weight: "300", style: "normal" },
     { path: "./fonts/gsf-regular.woff2", weight: "400", style: "normal" },

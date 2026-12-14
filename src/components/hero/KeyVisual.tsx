@@ -14,24 +14,73 @@ const CubeScene = dynamic(() => import("./CubeScene"), { ssr: false });
  * Reduced motion: everything stays still.
  */
 const BRICKS = [
-  // [file, left%, top%, width%, depth, float delay]
-  ["brick-1", 4, 20, 13, 1.6, "-1.2s"],
-  ["brick-3", 80, 6, 12, 2.2, "-3.4s"],
-  ["brick-2", 9, 66, 6, 0.6, "-2.1s"],
-  ["brick-4", 88, 52, 6, 0.8, "-4.6s"],
+  // [file, left%, top%, width%, depth, float delay, intrinsic w, intrinsic h]
+  ["brick-1", 4, 20, 13, 1.6, "-1.2s", 152, 132],
+  ["brick-3", 80, 6, 12, 2.2, "-3.4s", 182, 233],
+  ["brick-2", 9, 66, 6, 0.6, "-2.1s", 75, 109],
+  ["brick-4", 88, 52, 6, 0.8, "-4.6s", 77, 90],
 ] as const;
 
 export function KeyVisual() {
   const stage = useRef<HTMLDivElement>(null);
+  const [mountCube, setMountCube] = useState(false);
   const [ready, setReady] = useState(false);
   const handleReady = useCallback(() => setReady(true), []);
+  const wakeCube = useCallback(() => setMountCube(true), []);
+
+  // Defer downloading & booting the 3D WebGL cube until initial Hero paint settles
+  // and the stage is in view (or immediately when the user interacts with the cube).
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || mountCube) return;
+
+    let idleId = 0;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const isMobile = matchMedia("(pointer: coarse)").matches || innerWidth < 768;
+
+    const scheduleMount = () => {
+      if (idleId || timerId) return;
+      const run = () => setMountCube(true);
+      const ric = window.requestIdleCallback as ((cb: IdleRequestCallback, opts?: IdleRequestOptions) => number) | undefined;
+      if (typeof ric === "function") {
+        idleId = ric(run, { timeout: isMobile ? 900 : 350 });
+      } else {
+        timerId = setTimeout(run, isMobile ? 500 : 180);
+      }
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          io.disconnect();
+          scheduleMount();
+        }
+      },
+      { rootMargin: "120px 0px", threshold: 0 },
+    );
+    io.observe(el);
+
+    return () => {
+      io.disconnect();
+      if (idleId && typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
+      if (timerId) clearTimeout(timerId);
+    };
+  }, [mountCube]);
 
   useEffect(() => {
     const el = stage.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
     let raf = 0;
+    let inView = true;
     let tx = 0, ty = 0, x = 0, y = 0;
+    let winW = innerWidth || 1;
+    let winH = innerHeight || 1;
+
     const loop = () => {
+      if (!inView) {
+        raf = 0;
+        return;
+      }
       x += (tx - x) * 0.08;
       y += (ty - y) * 0.08;
       el.style.setProperty("--px", x.toFixed(4));
@@ -39,28 +88,65 @@ export function KeyVisual() {
       raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(loop) : 0;
     };
     const onMove = (e: PointerEvent) => {
-      tx = (e.clientX / innerWidth - 0.5) * 2;
-      ty = (e.clientY / innerHeight - 0.5) * 2;
+      if (!inView) return;
+      tx = (e.clientX / winW - 0.5) * 2;
+      ty = (e.clientY / winH - 0.5) * 2;
       if (!raf) raf = requestAnimationFrame(loop);
     };
+    const onResize = () => {
+      winW = innerWidth || 1;
+      winH = innerHeight || 1;
+    };
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = Boolean(entry?.isIntersecting);
+        if (!inView && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      },
+      { threshold: 0 },
+    );
+    io.observe(el);
     addEventListener("pointermove", onMove, { passive: true });
+    addEventListener("resize", onResize, { passive: true });
     return () => {
+      io.disconnect();
       removeEventListener("pointermove", onMove);
+      removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
   }, []);
 
   /* eslint-disable @next/next/no-img-element */
   return (
-    <div ref={stage} className="kv hero-enter relative aspect-square w-full max-w-[660px] justify-self-center select-none" style={{ animationDelay: "0.08s" }}>
+    <div
+      ref={stage}
+      onPointerEnter={wakeCube}
+      onPointerDown={wakeCube}
+      className="kv hero-enter relative aspect-square w-full max-w-[660px] justify-self-center select-none"
+      style={{ animationDelay: "0.08s" }}
+    >
       {/* halo rays behind the cube */}
       <div aria-hidden className="kv-layer pointer-events-none absolute top-[-16%] left-[-14%] w-[128%] [--d:0.4]">
-        <img src={asset("/brand/kv/halo.webp")} alt="" width={1200} height={1122} decoding="async" className="anim w-full opacity-90 [animation:spin_140s_linear_infinite]" />
+        <img
+          src={asset("/brand/kv/halo.webp")}
+          srcSet={`${asset("/brand/kv/halo-sm.webp")} 640w, ${asset("/brand/kv/halo.webp")} 1200w`}
+          sizes="(max-width: 900px) 540px, 845px"
+          alt=""
+          width={1200}
+          height={1122}
+          fetchPriority="low"
+          decoding="async"
+          className="anim w-full opacity-90 [animation:spin_140s_linear_infinite]"
+        />
       </div>
       {/* interactive WebGL cube (drag to pivot); official artwork until the first frame renders */}
       <div className="kv-layer absolute top-[-4%] left-[6%] aspect-square w-[88%] [--d:1.2]">
         <img
           src={asset("/brand/kv/rubik.webp")}
+          srcSet={`${asset("/brand/kv/rubik-sm.webp")} 560w, ${asset("/brand/kv/rubik.webp")} 900w`}
+          sizes="(max-width: 900px) 340px, 535px"
           alt=""
           aria-hidden
           width={900}
@@ -69,14 +155,33 @@ export function KeyVisual() {
           decoding="async"
           className={`pointer-events-none absolute top-[10%] left-[4%] w-[92%] transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
         />
-        <CubeScene onReady={handleReady} satellites={false} distance={8.8} />
+        {mountCube && <CubeScene onReady={handleReady} satellites={false} distance={8.8} />}
       </div>
       {/* hand sits in front of the cube (pointer-transparent, so dragging still reaches the canvas);
           palm under the cube, arm running off to the right like the cover */}
-      <img src={asset("/brand/kv/hand.webp")} alt="" aria-hidden width={1200} height={393} decoding="async" className="kv-layer pointer-events-none absolute top-[64%] left-[2%] w-[118%] max-w-none [--d:0.7]" />
-      {BRICKS.map(([f, l, t, w, d, delay]) => (
+      <img
+        src={asset("/brand/kv/hand.webp")}
+        srcSet={`${asset("/brand/kv/hand-sm.webp")} 640w, ${asset("/brand/kv/hand.webp")} 1200w`}
+        sizes="(max-width: 900px) 495px, 780px"
+        alt=""
+        aria-hidden
+        width={1200}
+        height={393}
+        decoding="async"
+        className="kv-layer pointer-events-none absolute top-[64%] left-[2%] w-[118%] max-w-none [--d:0.7]"
+      />
+      {BRICKS.map(([f, l, t, w, d, delay, iw, ih]) => (
         <div key={f} aria-hidden className="kv-layer pointer-events-none absolute" style={{ left: `${l}%`, top: `${t}%`, width: `${w}%`, ["--d" as string]: d }}>
-          <img src={asset(`/brand/kv/${f}.webp`)} alt="" decoding="async" className="anim w-full [animation:kv-float_6s_ease-in-out_infinite]" style={{ animationDelay: delay }} />
+          <img
+            src={asset(`/brand/kv/${f}.webp`)}
+            alt=""
+            width={iw}
+            height={ih}
+            fetchPriority="low"
+            decoding="async"
+            className="anim w-full [animation:kv-float_6s_ease-in-out_infinite]"
+            style={{ animationDelay: delay }}
+          />
         </div>
       ))}
     </div>

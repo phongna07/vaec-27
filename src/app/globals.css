@@ -238,22 +238,34 @@ a {
   margin-left: -0.62em;
 }
 
-/* Hero key visual */
+/* Hero & Footer responsive key-visual background */
+.hero-bg,
+.footer-bg {
+  background-image: var(--bg-sm);
+}
 .hero-bg {
   background-repeat: no-repeat;
   background-size: cover;
   background-position: 50% 18%;
 }
 @media (width >= 56.25rem) {
+  .hero-bg,
+  .footer-bg {
+    background-image: var(--bg-lg);
+  }
   .hero-bg {
     /* 150vw-wide image, nudged so the light burst lands behind the cube (~72% across) */
     background-size: max(150vw, 150svh) auto;
     background-position: 6% 50%;
   }
 }
-.kv-layer {
-  transform: translate3d(calc(var(--px, 0) * var(--d, 1) * -14px), calc(var(--py, 0) * var(--d, 1) * -10px), 0);
-  will-change: transform;
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kv-layer {
+    transform: translate3d(calc(var(--px, 0) * var(--d, 1) * -14px), calc(var(--py, 0) * var(--d, 1) * -10px), 0);
+  }
+  [data-anim-scope="hero"]:not(.is-offscreen) .kv-layer {
+    will-change: transform;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -471,37 +483,6 @@ a {
 /* ------------------------------------------------------------------ */
 /* Route map                                                           */
 /* ------------------------------------------------------------------ */
-.route-flow {
-  fill: none;
-  stroke: url(#routeGrad);
-  stroke-width: 1.8;
-  stroke-dasharray: 3 9;
-  stroke-linecap: round;
-  animation: flow 1.6s linear infinite;
-}
-@keyframes flow {
-  to {
-    stroke-dashoffset: -24;
-  }
-}
-.hanoi-ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ring 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
-}
-.hanoi-ring.r2 {
-  animation-delay: 1.3s;
-}
-@keyframes ring {
-  0% {
-    transform: scale(0.4);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(3.2);
-    opacity: 0;
-  }
-}
 .city-label {
   position: absolute;
   transform: translate(10px, -50%);
@@ -509,9 +490,7 @@ a {
   color: var(--mist);
   white-space: nowrap;
   pointer-events: none;
-  text-shadow:
-    0 0 6px var(--night),
-    0 0 12px var(--night);
+  text-shadow: 0 1px 4px rgba(13, 10, 48, 0.95);
 }
 .city-label.left {
   transform: translate(calc(-100% - 10px), -50%);
@@ -633,10 +612,8 @@ a {
   animation: hero-enter 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) both;
 }
 
-/* Pause offscreen infinite animations to keep frame rate high */
+/* Pause offscreen infinite animations without triggering mid-scroll will-change layer spikes */
 [data-anim-scope="below"]:not(.is-inview) .anim,
-[data-anim-scope="below"]:not(.is-inview) .route-flow,
-[data-anim-scope="below"]:not(.is-inview) .hanoi-ring,
 [data-anim-scope="hero"].is-offscreen .anim {
   animation-play-state: paused !important;
 }
@@ -649,8 +626,7 @@ html.js [data-reveal]:not([data-reveal="blocks"]),
 html.js [data-reveal="blocks"] > * {
   opacity: 0;
 }
-html.js [data-map],
-html.js [data-map] [data-flow] {
+html.js [data-map] {
   opacity: 0;
 }
 html.js .line-mask {
@@ -664,7 +640,8 @@ html.js .line-mask {
     scroll-behavior: auto;
   }
   html.js [data-reveal]:not([data-reveal="blocks"]),
-  html.js [data-reveal="blocks"] > * {
+  html.js [data-reveal="blocks"] > *,
+  html.js [data-map] {
     opacity: 1 !important;
   }
   .hero-enter {
@@ -673,8 +650,6 @@ html.js .line-mask {
     transform: none !important;
   }
   .btn-nav::after,
-  .route-flow,
-  .hanoi-ring,
   .anim {
     animation: none !important;
   }

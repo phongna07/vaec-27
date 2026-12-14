@@ -108,7 +108,7 @@ export function routes() {
     const cx = (x + hx) / 2 + nx * bow;
     const cy = (y + hy) / 2 + ny * bow;
     const f = (v: number) => v.toFixed(1);
-    return { ...c, x, y, len, d: `M${f(x)},${f(y)} Q${f(cx)},${f(cy)} ${f(hx)},${f(hy)}` };
+    return { ...c, x, y, cx, cy, len, d: `M${f(x)},${f(y)} Q${f(cx)},${f(cy)} ${f(hx)},${f(hy)}` };
   });
   return { hx, hy, list };
 }
