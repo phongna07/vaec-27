@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { hallOfFame, links } from "@/content/site";
+import { hallOfFame } from "@/content/site";
 import { asset } from "@/lib/asset";
-import { External, Play } from "../Icons";
+import { Play } from "../Icons";
 
 const MEDAL: Record<string, [string, string]> = {
   gold: ["medal-gold", "1"],
@@ -13,7 +13,6 @@ const MEDAL: Record<string, [string, string]> = {
 
 export function HallOfFame() {
   const [year, setYear] = useState(hallOfFame[0].year);
-  const [playing, setPlaying] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<number | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const mounted = useRef(false);
@@ -101,43 +100,19 @@ export function HallOfFame() {
 
         <div id="hof-panel" role="tabpanel" aria-labelledby={`hof-tab-${year}`} ref={panel} className="mt-8" data-reveal="up">
           <div className="grid gap-6 tab:grid-cols-2">
-            {/* recap video — iframe loads only after click */}
-            <div className="relative aspect-video overflow-hidden rounded-[22px] border-2 border-[rgba(252,182,79,.6)] shadow-[0_0_40px_rgba(252,182,79,.18)]">
-              {playing === year && data.video.youtubeId ? (
-                <iframe
-                  className="absolute inset-0 h-full w-full"
-                  src={`https://www.youtube-nocookie.com/embed/${data.video.youtubeId}?autoplay=1&rel=0`}
-                  title={data.video.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              ) : (
-                <a
-                  href={data.video.youtubeId ? `https://www.youtube.com/watch?v=${data.video.youtubeId}` : links.youtube}
-                  target="_blank"
-                  rel="noopener"
-                  onClick={(e) => {
-                    if (data.video.youtubeId) {
-                      e.preventDefault();
-                      setPlaying(year);
-                    }
-                  }}
-                  className="group absolute inset-0 flex flex-col justify-end p-6 no-underline"
-                  style={{
-                    background: data.video.youtubeId
-                      ? `linear-gradient(0deg, rgba(13,10,48,.85), transparent 60%), url(https://i.ytimg.com/vi/${data.video.youtubeId}/hqdefault.jpg) center/cover`
-                      : "linear-gradient(135deg,#140f4a 0%,#1442d1 62%,#f47d29 130%)",
-                  }}
-                  aria-label={`Play ${data.video.title}`}
-                >
-                  <span className="absolute top-[40%] left-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center sm:h-[76px] sm:w-[76px] rounded-full bg-hof text-[#141552] shadow-[0_0_30px_rgba(252,182,79,.7)] transition-transform duration-300 group-hover:scale-110">
-                    <Play className="ml-1 h-8 w-8" />
-                  </span>
-                  <b className="relative font-display text-[18px] font-bold text-[#ffe4ab] sm:text-[22px]">{data.video.title}</b>
-                  <span className="relative text-[14px] text-mist sm:text-base">{data.video.caption}</span>
-                </a>
-              )}
-            </div>
+            <a
+              href={data.video.url}
+              target="_blank"
+              rel="noopener"
+              className="group relative flex aspect-video flex-col justify-end overflow-hidden rounded-[22px] border-2 border-[rgba(252,182,79,.6)] p-4 no-underline shadow-[0_0_40px_rgba(252,182,79,.18)] sm:p-6"
+              style={{ background: "linear-gradient(135deg,#140f4a 0%,#1442d1 62%,#f47d29 130%)" }}
+            >
+              <span className="mx-auto my-auto grid h-14 w-14 place-items-center sm:h-[76px] sm:w-[76px] rounded-full bg-hof text-[#141552] shadow-[0_0_30px_rgba(252,182,79,.7)] transition-transform duration-300 group-hover:scale-110">
+                <Play className="ml-1 h-8 w-8" />
+              </span>
+              <b className="relative font-display text-[18px] font-bold text-[#ffe4ab] sm:text-[22px]">{data.video.title}</b>
+              <span className="relative text-[14px] text-mist sm:text-base">{data.video.caption}</span>
+            </a>
 
             <ul className="grid gap-3 tab:grid-rows-3">
               {data.winners.map((w) => {
@@ -172,20 +147,22 @@ export function HallOfFame() {
 
           {data.photos.length > 0 && (
             <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-              {data.photos.map((ph, i) => (
+              {data.photos.map((ph, i) => ph ? (
                 <button key={ph.src} type="button" onClick={() => setLightbox(i)} className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-[rgba(252,182,79,.4)]" aria-label={`View larger: ${ph.alt}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={asset(ph.src)} alt={ph.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 </button>
+              ) : (
+                <div
+                  key={i}
+                  className="grid aspect-[4/3] place-items-center rounded-xl border border-dashed border-hof/40 p-2 text-center text-sm text-[#ffe4ab]"
+                  style={{ background: "repeating-linear-gradient(135deg, transparent 0 12px, rgba(252,182,79,.05) 12px 24px)" }}
+                >
+                  Finals Day {year} photo
+                </div>
               ))}
             </div>
           )}
-        </div>
-
-        <div className="mt-8" data-reveal="up">
-          <a className="btn btn-gold" href={links.youtube} target="_blank" rel="noopener">
-            Watch more on YouTube <External />
-          </a>
         </div>
       </div>
 

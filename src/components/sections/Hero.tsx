@@ -78,6 +78,9 @@ export function Hero() {
             <a className="btn btn-ghost" href="#rules">
               Read the Rules
             </a>
+            <a className="btn btn-ghost" href={links.booklet} target="_blank" rel="noopener">
+              Read the Booklet
+            </a>
           </div>
 
           <div className="mt-7 w-full">

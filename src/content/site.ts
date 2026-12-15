@@ -100,17 +100,16 @@ export const registration = {
 /* as-is when the stat is not a plain number.                          */
 /* ------------------------------------------------------------------ */
 export const stats: { value?: number; prefix?: string; suffix?: string; display?: string; label: string }[] = [
-  { display: "Apr 2025", label: "Founded at VinUniversity" },
-  { value: 131, label: "Teams competed in the previous edition" },
-  { value: 25, suffix: "M VND", label: "In awards, up to" },
-  { value: 10, label: "Finalists pitched live in 2025" },
+  { display: "2025", label: "Founded at VinUniversity" },
+  { value: 180, label: "Teams competed in the previous edition" },
+  { value: 25, suffix: "M VND", label: "In awards" },
+  { value: 10, label: "Finalists pitched live in 2026" },
 ];
 
 /* ------------------------------------------------------------------ */
 /* Hall of Fame — newest year first.                                   */
-/* youtubeId: set to embed the recap (loads only on click).            */
 /* photos: Finals Day images in /public (e.g. "/hof/2026/1.webp").     */
-/*         The gallery stays hidden until a year has photos.           */
+/* Use null for an empty photo slot.                                  */
 /* ------------------------------------------------------------------ */
 export type Winner = { place: string; medal: "gold" | "silver" | "bronze"; team: string; school: string; project: string; photo?: string };
 const placeholderWinners: Winner[] = [
@@ -120,19 +119,23 @@ const placeholderWinners: Winner[] = [
 ];
 export const hallOfFame: {
   year: string;
-  video: { title: string; caption: string; youtubeId?: string };
+  video: { title: string; caption: string; url: string };
   winners: Winner[];
-  photos: { src: string; alt: string }[];
+  photos: ({ src: string; alt: string } | null)[];
 }[] = [
   {
     year: "2026",
-    video: { title: "VAEC 2026 Finals Recap", caption: "Highlights from Finals Day at VinUniversity" },
-    winners: placeholderWinners,
-    photos: [],
+    video: { title: "VAEC 2026 Finals Recap", caption: "Watch Finals Day on Facebook", url: "https://www.facebook.com/reel/3183794218488780" },
+    winners: [
+      { place: "Champion", medal: "gold", team: "Potato", school: "The Dewey Schools Tây Hồ Tây", project: "VietCraft" },
+      { place: "1st Runner-up", medal: "silver", team: "VageN", school: "Vinschool The Harmony", project: "Rèm Pha" },
+      { place: "2nd Runner-up", medal: "bronze", team: "Unipath AI", school: "Amsterdam High School For The Gifted", project: "Unipath AI" },
+    ],
+    photos: [null, null, null, null],
   },
   {
     year: "2025",
-    video: { title: "VAEC 2025 Finals Recap", caption: "The first edition, 10 finalists, one stage" },
+    video: { title: "VAEC 2025 Finals Recap", caption: "The first edition, 10 finalists, one stage", url: links.youtube },
     winners: placeholderWinners,
     photos: [],
   },
@@ -144,7 +147,11 @@ export const hallOfFame: {
 export const overview = {
   kicker: "Overview",
   title: "Your journey from idea to pitch",
-  lead: "A learning and pitching program for high school students across Vietnam and the Asia-Pacific, run by Vinnovation, the VinUniversity Innovation & Entrepreneurship Club, with faculty advisor Marc Kramer.",
+  lead: "A learning and pitching program for high school students across Vietnam and the Asia-Pacific, run by Vinnovation, the VinUniversity Innovation & Entrepreneurship Club, with faculty advisor Associate Professor Marc Kramer.",
+  mission:
+    "Inspire high school students, starting in Grade 9, to think like entrepreneurs: solve meaningful problems, build scalable ideas, and gain the confidence and practical skills to create new ventures, while connecting them with VinUniversity's academic community.",
+  vision:
+    "A region where young people see themselves as founders, where Vietnam and Asia are known for invention, not only manufacturing, and where talented students build their future at home.",
   whoCanJoin: [
     { text: "High school students from Grade 9 upward (or equivalent)" },
     { text: "Students from Vietnam and Asian economies" },
@@ -160,6 +167,16 @@ export const overview = {
       tba: true,
     },
   ] as { label: string; text: string; tba?: boolean }[],
+};
+
+export const whyJoin = {
+  title: "Why join us",
+  lead: "Asia-Pacific is one of the fastest-moving places to start something. VAEC gives you the skills and the network to be part of it.",
+  cards: [
+    { title: "Build real skills", text: "Hands-on practice in problem-solving, market research, financial planning and pitching, the skills founders use every day." },
+    { title: "Meet your community", text: "Work alongside ambitious students from across Vietnam and Asia, and learn from VinUni faculty, mentors and investors." },
+    { title: "Build your future here", text: "Help Vietnam and the region move from making products to inventing them, and create opportunities at home." },
+  ],
 };
 
 /* Timeline — `start`/`end` (YYYY-MM-DD, GMT+7, end exclusive) decide the "Now" stage. */
@@ -252,11 +269,11 @@ export type Person = { name?: string; title: string; initials?: string; role?: s
 
 const marc: Person = {
   name: "Marc Kramer",
-  initials: "MK",
+  photo: "/people/marc-kramer.webp",
   role: "Mentor & Judge",
-  title: "Senior Lecturer in Entrepreneurship, VinUniversity · Founder & Faculty Advisor, VAEC",
-  bio: "Serial entrepreneur and founder of VAEC. Guides the competition's strategy, academic quality and mentor network, and sits on the judging panel.",
-  link: "https://en.wikipedia.org/wiki/Marc_Kramer",
+  title: "Associate Professor of Entrepreneurship, VinUniversity · Founder & Faculty Advisor, VAEC",
+  bio: "Marc Kramer teaches entrepreneurship, innovation and artificial intelligence at VinUniversity, where he co-founded the MBA program. As VAEC’s founder and faculty advisor, he guides the competition and serves on the judging panel.",
+  link: "https://vinuni.edu.vn/people/marc-kramer-ma/",
 };
 
 export const people = {

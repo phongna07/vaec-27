@@ -24,7 +24,7 @@ pnpm build    # static site → out/
 
 - **Registration link**: change `links.register`. The QR code is regenerated from it at build time.
 - **"To be announced"**: leave a value `undefined` (e.g. `links.submit`, `rules.meta[].v`, a person's `name`) to show the red TBA pill.
-- **Hall of Fame**: add `youtubeId` to embed a recap (it loads only on click). Put photos in `public/hof/<year>/` and list them in `photos`.
+- **Hall of Fame**: set `video.url` to the recap link. Put photos in `public/hof/<year>/` and replace each `null` slot in `photos` with `{ src: "/hof/2026/1.webp", alt: "Photo description" }`.
 - **People**: put photos in `public/people/` and set `photo: "/people/name.webp"`.
 - **Timeline "Now" tag**: computed automatically from `start`/`end` (GMT+7).
 - **Countdown**: counts to `dates.round1Deadline`, then switches to `dates.finals`.
