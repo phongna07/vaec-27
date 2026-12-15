@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { hallOfFame } from "@/content/site";
 import { asset } from "@/lib/asset";
@@ -107,11 +108,21 @@ export function HallOfFame() {
               className="group relative flex aspect-video flex-col justify-end overflow-hidden rounded-[22px] border-2 border-[rgba(252,182,79,.6)] p-4 no-underline shadow-[0_0_40px_rgba(252,182,79,.18)] sm:p-6"
               style={{ background: "linear-gradient(135deg,#140f4a 0%,#1442d1 62%,#f47d29 130%)" }}
             >
-              <span className="mx-auto my-auto grid h-14 w-14 place-items-center sm:h-[76px] sm:w-[76px] rounded-full bg-hof text-[#141552] shadow-[0_0_30px_rgba(252,182,79,.7)] transition-transform duration-300 group-hover:scale-110">
-                <Play className="ml-1 h-8 w-8" />
-              </span>
-              <b className="relative font-display text-[18px] font-bold text-[#ffe4ab] sm:text-[22px]">{data.video.title}</b>
-              <span className="relative text-[14px] text-mist sm:text-base">{data.video.caption}</span>
+              {data.video.thumbnail && (
+                <>
+                  <Image src={asset(data.video.thumbnail)} alt="" fill className="object-cover" />
+                  <span aria-hidden className="absolute inset-0 bg-linear-to-t from-[#080821] via-[#080821]/15 to-transparent" />
+                </>
+              )}
+              <div className={data.video.thumbnail ? "relative flex items-center gap-3 sm:gap-4" : "flex grow flex-col"}>
+                <span className={`${data.video.thumbnail ? "h-11 w-11 sm:h-14 sm:w-14" : "m-auto h-14 w-14 sm:h-[76px] sm:w-[76px]"} grid shrink-0 place-items-center rounded-full bg-hof text-[#141552] shadow-[0_0_30px_rgba(252,182,79,.7)] transition-transform duration-300 group-hover:scale-110`}>
+                  <Play className="ml-1 h-6 w-6 sm:h-8 sm:w-8" />
+                </span>
+                <div>
+                  <b className="block font-display text-base font-bold text-[#ffe4ab] sm:text-[22px]">{data.video.title}</b>
+                  <span className="block text-sm text-mist sm:text-base">{data.video.caption}</span>
+                </div>
+              </div>
             </a>
 
             <ul className="grid gap-3 tab:grid-rows-3">

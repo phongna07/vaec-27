@@ -119,13 +119,18 @@ const placeholderWinners: Winner[] = [
 ];
 export const hallOfFame: {
   year: string;
-  video: { title: string; caption: string; url: string };
+  video: { title: string; caption: string; url: string; thumbnail?: string };
   winners: Winner[];
   photos: ({ src: string; alt: string } | null)[];
 }[] = [
   {
     year: "2026",
-    video: { title: "VAEC 2026 Finals Recap", caption: "Watch Finals Day on Facebook", url: "https://www.facebook.com/reel/3183794218488780" },
+    video: {
+      title: "VAEC 2026 Finals Recap",
+      caption: "Watch Finals Day on Facebook",
+      url: "https://www.facebook.com/reel/3183794218488780",
+      thumbnail: "/hof/2026/recap.avif",
+    },
     winners: [
       { place: "Champion", medal: "gold", team: "Potato", school: "The Dewey Schools Tây Hồ Tây", project: "VietCraft" },
       { place: "1st Runner-up", medal: "silver", team: "VageN", school: "Vinschool The Harmony", project: "Rèm Pha" },
