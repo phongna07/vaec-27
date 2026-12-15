@@ -127,18 +127,17 @@ export default function MotionEngine() {
 
         const animateSplit = (el: HTMLElement, instant: boolean) => {
           if (!alive || revealedSplits.has(el)) return;
+          // The reveal can run before idle preparation. Prepare before marking it revealed.
+          const split = instant ? splits.get(el) : ensureSplit(el);
           revealedSplits.add(el);
-          if (instant) {
-            const s = splits.get(el);
-            if (s) {
-              s.revert();
+          if (instant || !split) {
+            if (split) {
+              split.revert();
               splits.delete(el);
             }
             gsap.set(el, { opacity: 1 });
             return;
           }
-          const split = splits.get(el) ?? ensureSplit(el);
-          if (!split) return;
           ctx.add(() => {
             gsap.to(split.lines, {
               yPercent: 0,
