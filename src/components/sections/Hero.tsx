@@ -43,12 +43,12 @@ export function Hero() {
           <h1 className="hero-enter font-display" style={{ animationDelay: "0.06s" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={asset("/brand/kv/vaec.webp")}
-              srcSet={`${asset("/brand/kv/vaec-sm.webp")} 480w, ${asset("/brand/kv/vaec.webp")} 820w`}
+              src={asset("/brand/kv/viec.webp")}
+              srcSet={`${asset("/brand/kv/viec-sm.webp")} 480w, ${asset("/brand/kv/viec.webp")} 763w`}
               sizes="(max-width: 900px) 240px, 300px"
               alt={hero.title}
-              width={820}
-              height={243}
+              width={763}
+              height={254}
               fetchPriority="high"
               decoding="async"
               className="-ml-[3%] h-auto w-[clamp(200px,22vw,300px)]"

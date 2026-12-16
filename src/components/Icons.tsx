@@ -30,6 +30,12 @@ export const Facebook = ({ className = "h-5 w-5" }: P) => (
   </svg>
 );
 
+export const LinkedIn = ({ className = "h-5 w-5" }: P) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden>
+    <path fill="currentColor" d="M6.94 8.5H3.56V20h3.38V8.5ZM5.25 3A1.97 1.97 0 1 0 5.25 6.94 1.97 1.97 0 0 0 5.25 3ZM20.44 13.4c0-3.1-1.65-4.55-3.86-4.55-1.78 0-2.58.98-3.02 1.67V8.5h-3.38c.04.95 0 11.5 0 11.5h3.38v-6.42c0-.34.02-.69.13-.93.27-.69.89-1.4 1.94-1.4 1.37 0 1.92 1.05 1.92 2.58V20h3.39V13.4Z" />
+  </svg>
+);
+
 export const Mail = ({ className = "h-5 w-5" }: P) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
     <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.8" />

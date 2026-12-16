@@ -1,6 +1,6 @@
 import { contact, footer, links } from "@/content/site";
 import { asset } from "@/lib/asset";
-import { Arrow, Facebook, Mail, Phone } from "../Icons";
+import { Arrow, Facebook, LinkedIn, Mail, Phone } from "../Icons";
 import { Brick } from "../Decor";
 
 export function Footer() {
@@ -81,6 +81,9 @@ export function Footer() {
             <div className="mt-4 flex gap-3">
               <a href={links.facebook} target="_blank" rel="noopener" aria-label="VIEC on Facebook" className="grid h-12 w-12 place-items-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#1877f2]">
                 <Facebook />
+              </a>
+              <a href={links.linkedin} target="_blank" rel="noopener" aria-label="VIEC on LinkedIn" className="grid h-12 w-12 place-items-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#0a66c2]">
+                <LinkedIn />
               </a>
             </div>
           </div>

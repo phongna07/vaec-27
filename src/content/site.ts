@@ -18,13 +18,14 @@ export const links = {
     "https://docs.google.com/document/d/18s_3fvF0zvDx6yXwdmCXeNR2XgTWjoZ7E5bhPLvVewM/edit?tab=t.0",
   guide: "https://www.youtube.com/@vinuninhsec",
   youtube: "https://www.youtube.com/@vinuninhsec",
-  facebook: "https://www.facebook.com/profile.php?id=61575558183404",
+  facebook: "https://web.facebook.com/viec.vinuniversity",
+  linkedin: "https://www.linkedin.com/company/vinuniversity-international-high-school-entrepreneurship-competition-viec/",
   /** Submission link — set when confirmed (undefined shows a "To be announced" tag). */
   submit: undefined as string | undefined,
 };
 
 export const contact = {
-  email: "vaec2027@gmail.com",
+  email: "viec2027@gmail.com",
   phones: [
     { number: "0813 374 943", name: "Senior Lecturer Marc Kramer" },
     { number: "0522 210 093", name: "Ms Trang" },
@@ -37,9 +38,9 @@ export const contact = {
 /* Key dates (ISO with +07:00)                                         */
 /* ------------------------------------------------------------------ */
 export const dates = {
-  round1Deadline: "2027-02-21T23:59:00+07:00",
+  round1Deadline: "2027-02-25T23:59:00+07:00",
   finals: "2027-04-10T08:00:00+07:00",
-  round1DeadlineLabel: "February 21, 2027, 11:59 PM (GMT+7)",
+  round1DeadlineLabel: "February 25, 2027, 11:59 PM (GMT+7)",
   finalsLabel: "Saturday, April 10, 2027 at VinUniversity",
 };
 
@@ -57,7 +58,7 @@ export const hero = {
   tagline: "Pivot the venture, brighten the future",
   slogan: "Start early. Think big. Build real.",
   intro:
-    "Open to students from Grade 9 upward across Vietnam and around the world. Free to learn, built to pitch.",
+    "Open to high school students (14–18 years old) across Vietnam and around the world. Free to learn, built to pitch.",
 };
 
 /* ------------------------------------------------------------------ */
@@ -84,7 +85,7 @@ export const cities: { name: string; lon: number; lat: number; mobile?: boolean 
 /* ------------------------------------------------------------------ */
 export const registration = {
   title: "Registration is open",
-  text: "Form your team, register in minutes, and get access to all six free classes. Registration closes with the Round 1 deadline on February 21, 2027.",
+  text: "Form your team, register in minutes, and get access to all six free classes. Registration closes with the Round 1 deadline on February 25, 2027.",
   checklist: [
     "Team name and each member's full name, school, grade and email",
     "Phone, WhatsApp or Zalo for the team lead",
@@ -101,8 +102,8 @@ export const registration = {
 /* ------------------------------------------------------------------ */
 export const stats: { value?: number; prefix?: string; suffix?: string; display?: string; label: string }[] = [
   { display: "2025", label: "Founded at VinUniversity" },
-  { value: 180, label: "Teams competed in the previous edition" },
-  { value: 800, suffix: " USD", label: "In awards" },
+  { value: 320, label: "Teams in total competed in previous years" },
+  { value: 2500, suffix: " USD", label: "In awards" },
   { value: 10, label: "Finalists pitched live in 2026" },
 ];
 
@@ -154,11 +155,11 @@ export const overview = {
   title: "Your journey from idea to pitch",
   lead: "A learning and pitching program for high school students across Vietnam and around the world, run by Vinnovation, the VinUniversity Innovation & Entrepreneurship Club, with faculty advisor Senior Lecturer Marc Kramer.",
   mission:
-    "Inspire high school students, starting in Grade 9, to think like entrepreneurs: solve meaningful problems, build scalable ideas, and gain the confidence and practical skills to create new ventures, while connecting them with VinUniversity's academic community.",
+    "Inspire high school students, aged 14 to 18, to think like entrepreneurs: solve meaningful problems, build scalable ideas, and gain the confidence and practical skills to create new ventures, while connecting them with VinUniversity's academic community.",
   vision:
     "A region where young people see themselves as founders, where Vietnam is known for invention, not only manufacturing, and where talented students build their future at home.",
   whoCanJoin: [
-    { text: "High school students from Grade 9 upward (or equivalent)" },
+    { text: "High school students aged 14–18 (or equivalent)" },
     { text: "Students from Vietnam and around the world" },
     { text: "Compete as a team of 2–5 people, all work in English" },
     { text: "Members under 18 need parent or guardian consent" },
@@ -187,8 +188,8 @@ export const whyJoin = {
 /* Timeline — `start`/`end` (YYYY-MM-DD, GMT+7, end exclusive) decide the "Now" stage. */
 export const timeline = [
   { date: "Nov 29, 2026 – Jan 3, 2027", start: "2026-11-29", end: "2027-01-04", stage: "Launch & Learning Series", text: "Six free one-hour Sunday online classes, idea prompts and resources" },
-  { date: "By Feb 21, 2027", start: "2027-01-04", end: "2027-02-22", stage: "Round 1 submission", text: "Teams submit an English pitch deck for their venture" },
-  { date: "Mar 1, 2027", start: "2027-02-22", end: "2027-03-02", stage: "Top 30 Semifinalists announced", text: "A workshop with an experienced mentor" },
+  { date: "By Feb 25, 2027", start: "2027-01-04", end: "2027-02-26", stage: "Round 1 submission", text: "Teams submit an English pitch deck for their venture" },
+  { date: "Mar 1, 2027", start: "2027-02-26", end: "2027-03-02", stage: "Top 30 Semifinalists announced", text: "A workshop with an experienced mentor" },
   { date: "Mar 15, 2027", start: "2027-03-02", end: "2027-03-16", stage: "Top 15 Finalists announced", text: "Training sessions with mentors to prepare for the live Finals" },
   { date: "Sat, Apr 10, 2027", start: "2027-03-16", end: "2027-04-11", stage: "Finals at VinUniversity", text: "Live pitches to judges, awards and networking" },
   { date: "After the Finals", start: "2027-04-11", end: "2099-01-01", stage: "Recognition", text: "Certificates, winner stories and continued community" },
@@ -215,7 +216,7 @@ export const rules = {
     { k: "File name", v: "TeamName_VIEC2027.pdf" },
     { k: "Page limit", v: undefined },
     { k: "Submit via", v: undefined },
-    { k: "Deadline", v: "February 21, 2027, 11:59 PM (GMT+7)" },
+    { k: "Deadline", v: "February 25, 2027, 11:59 PM (GMT+7)" },
   ] as { k: string; v?: string }[],
   criteria: [
     { name: "Solution & Innovation", weight: 20 },
@@ -256,7 +257,7 @@ export const rules = {
 /** FAQ — `tba` appends a "To be announced" tag after the answer. */
 export const faq: { q: string; a: string; tba?: boolean }[] = [
   { q: "Is it free to join?", a: "All six classes are free. Entry fee details will be announced." },
-  { q: "I'm in Grade 9. Can I join?", a: "Yes. VIEC 2027 is open from Grade 9 upward." },
+  { q: "Who is eligible?", a: "VIEC 2027 is open to high school students aged 14 to 18." },
   { q: "I'm not in Vietnam. Can I join?", a: "Yes. International students are welcome, and Round 1 is fully online." },
   { q: "How many people per team?", a: "Each team has 2 to 5 people." },
   { q: "Do I need a business background?", a: "No. The classes cover the basics, and ideas from tech, health, sustainability and social impact are all welcome." },
