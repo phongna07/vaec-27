@@ -88,11 +88,11 @@ export function Nav() {
       }`}
     >
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1340px] items-center gap-4 px-[max(5vw,16px)]">
-        <a href="#home" className="mr-auto flex items-center gap-3 no-underline" aria-label="VAEC 2027 home">
+        <a href="#home" className="mr-auto flex items-center gap-3 no-underline" aria-label="VIEC 2027 home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={asset("/brand/kv/rubik-mark.webp")} alt="" width={128} height={128} decoding="async" className="h-10 w-10 drop-shadow-[0_0_14px_rgba(244,125,41,0.5)]" />
           <span className="flex flex-col leading-none">
-            <span className="font-display text-[19px] font-extrabold tracking-[-0.01em]">VAEC</span>
+            <span className="font-display text-[19px] font-extrabold tracking-[-0.01em]">VIEC</span>
             <span className="font-display text-[11px] font-semibold tracking-[0.32em] text-lavender">2027</span>
           </span>
           <span className="mx-1 hidden h-7 w-px bg-white/20 sm:block" aria-hidden />

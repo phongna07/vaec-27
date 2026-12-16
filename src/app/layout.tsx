@@ -5,7 +5,7 @@ import { asset } from "@/lib/asset";
 import "./globals.css";
 
 /**
- * Brand typefaces from the VAEC 2027 identity kit (subset to Latin + Vietnamese, woff2).
+ * Brand typefaces from the VIEC 2027 identity kit (subset to Latin + Vietnamese, woff2).
  * BD Lifeless Grotesk (CC BY-SA 4.0) for display, Google Sans Flex (OFL 1.1) for text.
  */
 const display = localFont({
@@ -43,11 +43,11 @@ const siteUrl = new URL(asset("/"), process.env.NEXT_PUBLIC_SITE_URL || "https:/
 const title = `${hero.title} · ${hero.fullName}`;
 const socialTitle = `${hero.title} | High School Entrepreneurship Competition`;
 const description =
-  "High school students across Asia-Pacific, from Grade 9 up, can take six free online classes and compete for a chance to pitch at VinUniversity.";
+  "High school students worldwide, from Grade 9 up, can take six free online classes and compete for a chance to pitch at VinUniversity.";
 
 const shareImage = {
   url: new URL("brand/vaec-2027-share.png", siteUrl),
-  alt: "VAEC 2027 — VinUniversity Asian High School Entrepreneurship Competition",
+  alt: "VIEC 2027 — VinUniversity International High School Entrepreneurship Competition",
   width: 1200,
   height: 630,
   type: "image/png",

@@ -50,7 +50,7 @@ export async function Register() {
 
           <div className="relative mx-auto w-full max-w-[340px] rounded-[24px] bg-white p-6 text-center text-indigo-900 shadow-[0_40px_80px_-30px_rgba(13,10,48,0.8)]" data-reveal="up" data-delay="0.2">
             <div className="relative mx-auto mb-4 w-full max-w-[220px]">
-              <div className="aspect-square w-full [&>svg]:h-full [&>svg]:w-full" role="img" aria-label="QR code that opens the VAEC 2027 registration form" dangerouslySetInnerHTML={{ __html: qr }} />
+              <div className="aspect-square w-full [&>svg]:h-full [&>svg]:w-full" role="img" aria-label="QR code that opens the VIEC 2027 registration form" dangerouslySetInnerHTML={{ __html: qr }} />
               {/* scanning beam */}
               <span aria-hidden className="anim pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-transparent via-[rgba(244,125,41,0.35)] to-transparent [animation:scan_2.6s_ease-in-out_infinite]" />
             </div>

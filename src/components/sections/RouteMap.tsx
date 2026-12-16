@@ -22,9 +22,9 @@ export function RouteMap() {
         <div>
           <SectionHead
             id="routes-title"
-            kicker="One stage for Asia"
-            title="From across Asia to Hanoi"
-            lead="Round 1 is fully online, so teams can join from anywhere in Vietnam and the Asia-Pacific. The Top 10 finalists come together for a live pitch on Finals Day at VinUniversity."
+            kicker="One stage for the world"
+            title="From around the world to Hanoi"
+            lead="Round 1 is fully online, so teams can join from anywhere in Vietnam or around the world. The Top 10 finalists come together for a live pitch on Finals Day at VinUniversity."
           />
           <div className="mt-8 grid grid-cols-3 gap-3" data-reveal="blocks">
             {[
@@ -39,7 +39,7 @@ export function RouteMap() {
             ))}
           </div>
           <p className="mt-5 text-[13px] text-muted" data-reveal="up">
-            Shown: example cities. Students from every Asian economy are welcome.
+            Shown: example cities. International students from every country are welcome.
           </p>
         </div>
 

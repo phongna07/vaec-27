@@ -79,7 +79,7 @@ export function Footer() {
           <div>
             <h3 className="font-display text-[16px] font-bold tracking-wide text-blush">Follow us</h3>
             <div className="mt-4 flex gap-3">
-              <a href={links.facebook} target="_blank" rel="noopener" aria-label="VAEC on Facebook" className="grid h-12 w-12 place-items-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#1877f2]">
+              <a href={links.facebook} target="_blank" rel="noopener" aria-label="VIEC on Facebook" className="grid h-12 w-12 place-items-center rounded-full border border-white/20 transition-all hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#1877f2]">
                 <Facebook />
               </a>
             </div>

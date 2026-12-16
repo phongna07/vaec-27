@@ -1,6 +1,6 @@
-# VAEC 2027 — Landing page
+# VIEC 2027 — Landing page
 
-One-page site for the **VinUniversity Asian Entrepreneurship Competition 2027** (theme: _PIVOT_).
+One-page site for the **VinUniversity International Entrepreneurship Competition 2027** (theme: _PIVOT_).
 Next.js 16 (App Router) · Tailwind CSS 4 · React Three Fiber · GSAP + Lenis · d3-geo. Fully static, no backend.
 
 ## Run

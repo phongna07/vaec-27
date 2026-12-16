@@ -1,5 +1,5 @@
 /**
- * VAEC 2027 — all editable site content lives here.
+ * VIEC 2027 — all editable site content lives here.
  * Update links, dates, stats, winners, people, FAQ etc. without touching components.
  * Use `TBA` (or leave a field undefined where noted) for facts not confirmed yet.
  */
@@ -48,16 +48,16 @@ export const dates = {
 /* ------------------------------------------------------------------ */
 export const hero = {
   presenter: "VinUniversity × Vinnovation present",
-  title: "VAEC 2027",
-  fullName: "VinUniversity Asian High School Entrepreneurship Competition",
+  title: "VIEC 2027",
+  fullName: "VinUniversity International High School Entrepreneurship Competition",
   /** Hero title split into the two lines of the key-visual lockup. */
-  titleLines: ["VinUniversity Asian High School", "Entrepreneurship Competition 2027"],
+  titleLines: ["VinUniversity International High School", "Entrepreneurship Competition 2027"],
   theme: "PIVOT",
   /** Key-visual tagline (from the identity kit). */
   tagline: "Pivot the venture, brighten the future",
   slogan: "Start early. Think big. Build real.",
   intro:
-    "Open to students from Grade 9 upward across Vietnam and the Asia-Pacific. Free to learn, built to pitch.",
+    "Open to students from Grade 9 upward across Vietnam and around the world. Free to learn, built to pitch.",
 };
 
 /* ------------------------------------------------------------------ */
@@ -126,7 +126,7 @@ export const hallOfFame: {
   {
     year: "2026",
     video: {
-      title: "VAEC 2026 Finals Recap",
+      title: "VIEC 2026 Finals Recap",
       caption: "Watch Finals Day on Facebook",
       url: "https://www.facebook.com/reel/3183794218488780",
       thumbnail: "/hof/2026/recap.avif",
@@ -140,7 +140,7 @@ export const hallOfFame: {
   },
   {
     year: "2025",
-    video: { title: "VAEC 2025 Finals Recap", caption: "The first edition, 10 finalists, one stage", url: links.youtube },
+    video: { title: "VIEC 2025 Finals Recap", caption: "The first edition, 10 finalists, one stage", url: links.youtube },
     winners: placeholderWinners,
     photos: [],
   },
@@ -152,14 +152,14 @@ export const hallOfFame: {
 export const overview = {
   kicker: "Overview",
   title: "Your journey from idea to pitch",
-  lead: "A learning and pitching program for high school students across Vietnam and the Asia-Pacific, run by Vinnovation, the VinUniversity Innovation & Entrepreneurship Club, with faculty advisor Associate Professor Marc Kramer.",
+  lead: "A learning and pitching program for high school students across Vietnam and around the world, run by Vinnovation, the VinUniversity Innovation & Entrepreneurship Club, with faculty advisor Senior Lecturer Marc Kramer.",
   mission:
     "Inspire high school students, starting in Grade 9, to think like entrepreneurs: solve meaningful problems, build scalable ideas, and gain the confidence and practical skills to create new ventures, while connecting them with VinUniversity's academic community.",
   vision:
-    "A region where young people see themselves as founders, where Vietnam and Asia are known for invention, not only manufacturing, and where talented students build their future at home.",
+    "A region where young people see themselves as founders, where Vietnam is known for invention, not only manufacturing, and where talented students build their future at home.",
   whoCanJoin: [
     { text: "High school students from Grade 9 upward (or equivalent)" },
-    { text: "Students from Vietnam and Asian economies" },
+    { text: "Students from Vietnam and around the world" },
     { text: "Compete as a team of 2–5 people, all work in English" },
     { text: "Members under 18 need parent or guardian consent" },
   ] as { text: string; tba?: boolean }[],
@@ -176,10 +176,10 @@ export const overview = {
 
 export const whyJoin = {
   title: "Why join us",
-  lead: "Asia-Pacific is one of the fastest-moving places to start something. VAEC gives you the skills and the network to be part of it.",
+  lead: "Entrepreneurship is moving fast everywhere. VIEC gives you the skills and the network to be part of it.",
   cards: [
     { title: "Build real skills", text: "Hands-on practice in problem-solving, market research, financial planning and pitching, the skills founders use every day." },
-    { title: "Meet your community", text: "Work alongside ambitious students from across Vietnam and Asia, and learn from VinUni faculty, mentors and investors." },
+    { title: "Meet your community", text: "Work alongside ambitious students from across Vietnam and the world, and learn from VinUni faculty, mentors and investors." },
     { title: "Build your future here", text: "Help Vietnam and the region move from making products to inventing them, and create opportunities at home." },
   ],
 };
@@ -212,7 +212,7 @@ export const rules = {
   ],
   meta: [
     { k: "File format", v: "PDF" },
-    { k: "File name", v: "TeamName_VAEC2027.pdf" },
+    { k: "File name", v: "TeamName_VIEC2027.pdf" },
     { k: "Page limit", v: undefined },
     { k: "Submit via", v: undefined },
     { k: "Deadline", v: "February 21, 2027, 11:59 PM (GMT+7)" },
@@ -256,8 +256,8 @@ export const rules = {
 /** FAQ — `tba` appends a "To be announced" tag after the answer. */
 export const faq: { q: string; a: string; tba?: boolean }[] = [
   { q: "Is it free to join?", a: "All six classes are free. Entry fee details will be announced." },
-  { q: "I'm in Grade 9. Can I join?", a: "Yes. VAEC 2027 is open from Grade 9 upward." },
-  { q: "I'm not in Vietnam. Can I join?", a: "Yes. Students from Asian economies are welcome, and Round 1 is fully online." },
+  { q: "I'm in Grade 9. Can I join?", a: "Yes. VIEC 2027 is open from Grade 9 upward." },
+  { q: "I'm not in Vietnam. Can I join?", a: "Yes. International students are welcome, and Round 1 is fully online." },
   { q: "How many people per team?", a: "Each team has 2 to 5 people." },
   { q: "Do I need a business background?", a: "No. The classes cover the basics, and ideas from tech, health, sustainability and social impact are all welcome." },
   { q: "Do I have to attend the classes?", a: "Attendance rules and recordings will be announced." },
@@ -276,8 +276,8 @@ const marc: Person = {
   name: "Marc Kramer",
   photo: "/people/marc-kramer.webp",
   role: "Mentor & Judge",
-  title: "Associate Professor of Entrepreneurship, VinUniversity · Founder & Faculty Advisor, VAEC",
-  bio: "Marc Kramer teaches entrepreneurship, innovation and artificial intelligence at VinUniversity, where he co-founded the MBA program. As VAEC’s founder and faculty advisor, he guides the competition and serves on the judging panel.",
+  title: "Senior Lecturer in Entrepreneurship, VinUniversity · Founder & Faculty Advisor, VIEC",
+  bio: "Marc Kramer teaches entrepreneurship, innovation and artificial intelligence at VinUniversity, where he co-founded the MBA program. As VIEC’s founder and faculty advisor, he guides the competition and serves on the judging panel.",
   link: "https://vinuni.edu.vn/people/marc-kramer-ma/",
 };
 
@@ -296,7 +296,7 @@ export const footer = {
   /** Footer slogan — one entry per line. */
   headline: ["PIVOT the venture.", "Brighten the future."],
   organizedBy: ["Vinnovation, VinUniversity Innovation & Entrepreneurship Club"],
-  copyright: "© 2027 VAEC, VinUniversity.",
+  copyright: "© 2027 VIEC, VinUniversity.",
 };
 
 export const nav = [
