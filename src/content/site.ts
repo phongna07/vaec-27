@@ -26,7 +26,7 @@ export const links = {
 export const contact = {
   email: "vaec2027@gmail.com",
   phones: [
-    { number: "0813 374 943", name: "Marc Kramer" },
+    { number: "0813 374 943", name: "Senior Lecturer Marc Kramer" },
     { number: "0522 210 093", name: "Ms Trang" },
   ],
   hours: "GMT+7 business hours",
@@ -102,7 +102,7 @@ export const registration = {
 export const stats: { value?: number; prefix?: string; suffix?: string; display?: string; label: string }[] = [
   { display: "2025", label: "Founded at VinUniversity" },
   { value: 180, label: "Teams competed in the previous edition" },
-  { value: 25, suffix: "M VND", label: "In awards" },
+  { value: 800, suffix: " USD", label: "In awards" },
   { value: 10, label: "Finalists pitched live in 2026" },
 ];
 
