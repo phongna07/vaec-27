@@ -1,12 +1,9 @@
-import { dates, links, rules } from "@/content/site";
+import { links, rules } from "@/content/site";
 import { Brick } from "../Decor";
 import { External, SectionHead } from "../Icons";
 import { Faq } from "./Faq";
 
 export function Rules() {
-  const criteria = [...rules.criteria].sort((a, b) => b.weight - a.weight);
-  const max = Math.max(...criteria.map((c) => c.weight));
-
   return (
     <section id="rules" className="band relative isolate overflow-hidden" aria-labelledby="rules-title">
       <div aria-hidden className="blob top-40 -left-40 h-[420px] w-[420px] bg-[#1442d1] opacity-20" />
@@ -42,7 +39,7 @@ export function Rules() {
             <h3 className="font-display text-[clamp(24px,2.6vw,32px)] font-bold">Judging criteria</h3>
             <p className="mt-2 text-mist">{rules.criteriaNote}</p>
             <ul className="mt-6 grid gap-4">
-              {criteria.map((c) => (
+              {rules.criteria.map((c, i) => (
                 <li key={c.name}>
                   <div className="mb-1.5 flex items-baseline justify-between gap-4">
                     <span className="text-[15.5px] text-white">{c.name}</span>
@@ -54,7 +51,8 @@ export function Rules() {
                     <div
                       data-bar={c.weight}
                       className="h-full origin-left rounded-full"
-                      style={{ width: `${(c.weight / max) * 100}%`, background: "var(--g-sky)", boxShadow: "0 0 18px rgba(40,95,192,.6)" }}
+                      /* each bar starts where the previous one ends, so together they fill 100% */
+                      style={{ width: `${c.weight}%`, marginLeft: `${rules.criteria.slice(0, i).reduce((sum, x) => sum + x.weight, 0)}%`, background: "var(--g-sky)", boxShadow: "0 0 18px rgba(40,95,192,.6)" }}
                     />
                   </div>
                 </li>
@@ -70,14 +68,12 @@ export function Rules() {
               <div key={m.k}>
                 <dt className="text-[13px] font-semibold tracking-[0.08em] text-muted uppercase">{m.k}</dt>
                 <dd className="m-0 mt-1.5 text-[15px] font-semibold text-white">
-                  {m.k === "Submit via" && links.submit ? (
-                    <a href={links.submit} target="_blank" rel="noopener" className="text-peach">
-                      Submission form
+                  {m.href ? (
+                    <a href={m.href} target="_blank" rel="noopener" className="text-peach">
+                      {m.v}
                     </a>
-                  ) : m.v ? (
-                    m.k === "Deadline" ? dates.round1DeadlineLabel : m.v
                   ) : (
-                    <span className="tba">To be announced</span>
+                    m.v ?? <span className="tba">To be announced</span>
                   )}
                 </dd>
               </div>
@@ -87,8 +83,8 @@ export function Rules() {
             <a className="btn btn-primary" href={links.booklet} target="_blank" rel="noopener">
               Read the Booklet <External />
             </a>
-            <a className="btn btn-ghost" href={links.examples} target="_blank" rel="noopener">
-              See past examples
+            <a className="btn btn-ghost" href={links.rules} target="_blank" rel="noopener">
+              Rules &amp; Privacy
             </a>
             <a className="btn btn-ghost" href={links.guide} target="_blank" rel="noopener">
               Watch the guide
@@ -149,6 +145,9 @@ export function Rules() {
                 <li key={r}>{r}</li>
               ))}
             </ul>
+            <a href={links.rules} target="_blank" rel="noopener" className="mt-6 inline-flex items-center gap-2 font-semibold text-peach underline-offset-4 hover:underline">
+              Read the full Rules &amp; Privacy <External />
+            </a>
           </div>
           <div data-reveal="up" data-delay="0.1">
             <h3 className="mb-3 font-display text-[clamp(24px,2.6vw,32px)] font-bold">FAQ</h3>

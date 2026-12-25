@@ -10,18 +10,17 @@ export const TBA = "To be announced";
 /* Links                                                               */
 /* ------------------------------------------------------------------ */
 export const links = {
-  register:
-    "https://docs.google.com/forms/d/e/1FAIpQLScatDRXzb7f5io3bGLmS56uJQrLj4zcE-xsASitPyp1c_8W4Q/viewform",
+  /** Registration form — also the Round 1 submission channel. */
+  register: "https://forms.gle/NvcZYArGKbMh6FhG6",
   booklet:
     "https://docs.google.com/document/d/1qzsEQ8BNhlbmTPtZnLIEi-92czhJ_qV4UiKz0aOoVwc/edit",
-  examples:
-    "https://docs.google.com/document/d/18s_3fvF0zvDx6yXwdmCXeNR2XgTWjoZ7E5bhPLvVewM/edit?tab=t.0",
+  /** Official Rules & Privacy document. */
+  rules:
+    "https://docs.google.com/document/d/1RwVddXH1t5PslwPHgQ8n9puS5nv1t9aF-0vJj4UKl7s/edit?usp=sharing",
   guide: "https://www.youtube.com/@vinuninhsec",
   youtube: "https://www.youtube.com/@vinuninhsec",
   facebook: "https://web.facebook.com/viec.vinuniversity",
   linkedin: "https://www.linkedin.com/company/vinuniversity-international-high-school-entrepreneurship-competition-viec/",
-  /** Submission link — set when confirmed (undefined shows a "To be announced" tag). */
-  submit: undefined as string | undefined,
 };
 
 export const contact = {
@@ -85,7 +84,7 @@ export const cities: { name: string; lon: number; lat: number; mobile?: boolean 
 /* ------------------------------------------------------------------ */
 export const registration = {
   title: "Registration is open",
-  text: "Form your team, register in minutes, and get access to all six free classes. Registration closes with the Round 1 deadline on February 25, 2027.",
+  text: "Join on your own or with a team, register in minutes, and get access to all six free classes. Registration closes with the Round 1 deadline on February 25, 2027.",
   checklist: [
     "Team name and each member's full name, school, grade and email",
     "Phone, WhatsApp or Zalo for the team lead",
@@ -103,49 +102,65 @@ export const registration = {
 export const stats: { value?: number; prefix?: string; suffix?: string; display?: string; label: string }[] = [
   { display: "2025", label: "Founded at VinUniversity" },
   { value: 320, label: "Teams in total competed in previous years" },
-  { value: 2500, suffix: " USD", label: "In awards" },
+  { value: 31000, suffix: " USD", label: "In awards" },
   { value: 10, label: "Finalists pitched live in 2026" },
 ];
 
 /* ------------------------------------------------------------------ */
-/* Hall of Fame — newest year first.                                   */
-/* photos: Finals Day images in /public (e.g. "/hof/2026/1.webp").     */
-/* Use null for an empty photo slot.                                  */
+/* Hall of Fame — last season only.                                    */
+/* Photos live in /public/hof/<year>/ as `<n>.webp` (1440px) plus      */
+/* `<n>-sm.webp` (720px); `src` is the path without the extension.     */
 /* ------------------------------------------------------------------ */
-export type Winner = { place: string; medal: "gold" | "silver" | "bronze"; team: string; school: string; project: string; photo?: string };
-const placeholderWinners: Winner[] = [
-  { place: "Champion", medal: "gold", team: "Team name", school: "School", project: "Project name: one-line description" },
-  { place: "1st Runner-up", medal: "silver", team: "Team name", school: "School", project: "Project name: one-line description" },
-  { place: "2nd Runner-up", medal: "bronze", team: "Team name", school: "School", project: "Project name: one-line description" },
-];
+export type Photo = { src: string; alt: string };
+export type Winner = { place: string; medal: "gold" | "silver" | "bronze"; team: string; school: string; project: string; text: string; photo: Photo };
 export const hallOfFame: {
   year: string;
-  video: { title: string; caption: string; url: string; thumbnail?: string };
+  video: { title: string; caption: string; url: string; thumbnail: string };
+  groupPhoto: Photo & { caption: string };
   winners: Winner[];
-  photos: ({ src: string; alt: string } | null)[];
-}[] = [
-  {
-    year: "2026",
-    video: {
-      title: "VIEC 2026 Finals Recap",
-      caption: "Watch Finals Day on Facebook",
-      url: "https://www.facebook.com/reel/3183794218488780",
-      thumbnail: "/hof/2026/recap.avif",
+} = {
+  year: "2026",
+  video: {
+    title: "VIEC 2026 Finals Recap",
+    caption: "Watch Finals Day on Facebook",
+    url: "https://www.facebook.com/reel/3183794218488780",
+    thumbnail: "/hof/2026/recap.avif",
+  },
+  groupPhoto: {
+    src: "/hof/2026/1",
+    alt: "The Top 10 finalists of 2026 with judges and organizers on the Finals stage at VinUniversity",
+    caption: "The 2026 Top 10 finalists at VinUniversity",
+  },
+  winners: [
+    {
+      place: "Champion",
+      medal: "gold",
+      team: "Potato",
+      school: "The Dewey Schools Tây Hồ Tây",
+      project: "VietCraft Studio",
+      text: "Hands-on learning kits that bring Đông Hồ folk painting into classrooms and homes. Craft-village artisans design the materials and receive a share of the revenue.",
+      photo: { src: "/hof/2026/2", alt: "Team Potato lifting the Champion trophy on stage" },
     },
-    winners: [
-      { place: "Champion", medal: "gold", team: "Potato", school: "The Dewey Schools Tây Hồ Tây", project: "VietCraft" },
-      { place: "1st Runner-up", medal: "silver", team: "VageN", school: "Vinschool The Harmony", project: "Rèm Pha" },
-      { place: "2nd Runner-up", medal: "bronze", team: "Unipath AI", school: "Amsterdam High School For The Gifted", project: "Unipath AI" },
-    ],
-    photos: [null, null, null, null],
-  },
-  {
-    year: "2025",
-    video: { title: "VIEC 2025 Finals Recap", caption: "The first edition, 10 finalists, one stage", url: links.youtube },
-    winners: placeholderWinners,
-    photos: [],
-  },
-];
+    {
+      place: "1st Runner-up",
+      medal: "silver",
+      team: "VageN",
+      school: "Vinschool The Harmony",
+      project: "Rèm Pha",
+      text: "A passive cooling curtain that reduces heat build-up at the window. It combines Lyocell and algae-based biopolymer fabric, a sun-reflecting coating and a removable honeycomb layer to cut the need for air conditioning.",
+      photo: { src: "/hof/2026/3", alt: "Team VageN receiving the 1st Runner-up award on stage" },
+    },
+    {
+      place: "2nd Runner-up",
+      medal: "bronze",
+      team: "UniPath AI",
+      school: "Amsterdam High School For The Gifted",
+      project: "UniPath AI",
+      text: "An AI-powered admissions platform for high school students in Asia. It turns a student's profile into a personalized application strategy and step-by-step roadmap, backed by mentors already admitted to leading universities.",
+      photo: { src: "/hof/2026/4", alt: "Team UniPath AI receiving the 2nd Runner-up award on stage" },
+    },
+  ],
+};
 
 /* ------------------------------------------------------------------ */
 /* Overview                                                            */
@@ -161,12 +176,12 @@ export const overview = {
   whoCanJoin: [
     { text: "High school students aged 14–18 (or equivalent)" },
     { text: "Students from Vietnam and around the world" },
-    { text: "Compete as a team of 2–5 people, all work in English" },
+    { text: "Compete individually or as a team of up to 5 people, all work in English" },
     { text: "Members under 18 need parent or guardian consent" },
   ] as { text: string; tba?: boolean }[],
   format: [
     { label: "Round 1 (online)", text: "submit a pitch deck in English" },
-    { label: "Semifinal (Top 30)", text: "workshops, mentor and faculty guidance, semifinal evaluation" },
+    { label: "Semifinal (Top 30)", text: "workshops, mentor and faculty guidance, promotional video, semifinal evaluation" },
     {
       label: "Finals (Top 15, in person)",
       text: "live pitch at VinUniversity to investors, entrepreneurs and academics. Pitch and Q&A length:",
@@ -201,7 +216,7 @@ export const timeline = [
 export const rules = {
   title: "Rules, prizes and how you are judged",
   challenge:
-    "Identify a meaningful real-world problem facing communities, industries or societies in Vietnam or Asia. Then propose an innovative, scalable venture that delivers practical, measurable value. Ideas can come from business, technology and AI, healthcare, sustainability or social innovation.",
+    "Identify a meaningful real-world problem facing communities, industries or societies in Vietnam or worldwide. Then propose an innovative, scalable venture that delivers practical, measurable value. Ideas can come from business, technology and AI, healthcare, sustainability or social innovation.",
   deck: [
     { name: "Executive Summary", text: "the problem, solution, target market and value proposition in brief" },
     { name: "Problem", text: "the pain point or market gap, backed by real data or insights" },
@@ -214,18 +229,17 @@ export const rules = {
   meta: [
     { k: "File format", v: "PDF" },
     { k: "File name", v: "TeamName_VIEC2027.pdf" },
-    { k: "Page limit", v: undefined },
-    { k: "Submit via", v: undefined },
-    { k: "Deadline", v: "February 25, 2027, 11:59 PM (GMT+7)" },
-  ] as { k: string; v?: string }[],
+    { k: "File size", v: "20 MB" },
+    { k: "Page limit", v: "15 pages, including everything" },
+    { k: "Submit via", v: "Registration Form", href: links.register },
+    { k: "Deadline", v: dates.round1DeadlineLabel },
+  ] as { k: string; v?: string; href?: string }[],
   criteria: [
-    { name: "Solution & Innovation", weight: 20 },
-    { name: "Problem Identification & Real-World Insight", weight: 15 },
-    { name: "Market Research & Target Audience", weight: 15 },
-    { name: "Business Model & Revenue Sustainability", weight: 15 },
-    { name: "Financial Projections & Capital Needs", weight: 15 },
-    { name: "Competitive Analysis & Positioning", weight: 10 },
-    { name: "Clarity, Structure & Presentation", weight: 10 },
+    { name: "Problem and customer discovery", weight: 20 },
+    { name: "Solution and value proposition", weight: 20 },
+    { name: "Market and competitive landscape", weight: 20 },
+    { name: "Business model and execution feasibility", weight: 20 },
+    { name: "Risk, team and proposal quality", weight: 20 },
   ],
   criteriaNote:
     "A judging panel scores every team with the same rubric. Conflict-of-interest checks and AI-assisted review may support the human judges.",
@@ -239,6 +253,7 @@ export const rules = {
       items: [
         { b: "2+ training sessions", t: "with a mentor" },
         { b: "Cash prizes", t: "for winning teams", tba: "Amounts TBA" },
+        { b: "Scholarships", t: "for winning teams", tba: "Value TBA" },
         { b: "Certificates", t: "" },
         { b: "Campus experience:", t: "pitch live at VinUniversity" },
       ],
@@ -247,8 +262,10 @@ export const rules = {
   list: [
     "All materials must be in English.",
     "Work must be original and created by the team. Plagiarism, fabricated data or misrepresentation leads to disqualification.",
+    "The first slide must be an Executive Summary. Submissions without it are invalid.",
+    "Do not include photos or voice recordings of team members in the submission.",
     "Follow the official file format, size limits and naming. Late, incomplete or wrongly formatted submissions may not be accepted.",
-    "Submit only through the official channel, before the deadline.",
+    "Submit only through the registration Google Form, before the deadline.",
     "By registering, teams (and parents or guardians for minors) agree to the data-handling terms and to the use of names, photos, videos and pitch content for competition purposes.",
     "The Organizing Committee verifies eligibility and makes final decisions on acceptance and advancement.",
   ],
@@ -259,11 +276,11 @@ export const faq: { q: string; a: string; tba?: boolean }[] = [
   { q: "Is it free to join?", a: "All six classes are free. Entry fee details will be announced." },
   { q: "Who is eligible?", a: "VIEC 2027 is open to high school students aged 14 to 18." },
   { q: "I'm not in Vietnam. Can I join?", a: "Yes. International students are welcome, and Round 1 is fully online." },
-  { q: "How many people per team?", a: "Each team has 2 to 5 people." },
+  { q: "How many people per team?", a: "Each team has 1 to 5 people, so you can also join individually." },
   { q: "Do I need a business background?", a: "No. The classes cover the basics, and ideas from tech, health, sustainability and social impact are all welcome." },
   { q: "Do I have to attend the classes?", a: "Attendance rules and recordings will be announced." },
   { q: "Who pays for finalists' travel?", a: "Official information will be updated soon." },
-  { q: "Can I use AI tools?", a: "The policy will be announced. All work must be the team's own." },
+  { q: "Can I use AI tools?", a: "Yes, as an aid: brainstorming, checking your English, finding sources and practicing your pitch. AI must not write your deck or make up data, and your team must state which tools it used and where." },
   { q: "Where can I ask more questions?", a: "See the contacts at the bottom of this page." },
 ];
 

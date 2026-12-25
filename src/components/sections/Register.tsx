@@ -44,7 +44,10 @@ export async function Register() {
               ))}
             </ul>
             <p className="mt-6 text-[14px] text-white/75" data-reveal="up">
-              {registration.consent}
+              {registration.consent}{" "}
+              <a href={links.rules} target="_blank" rel="noopener" className="font-semibold text-white underline underline-offset-4">
+                Read the Rules &amp; Privacy
+              </a>
             </p>
           </div>
 

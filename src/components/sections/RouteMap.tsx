@@ -24,11 +24,10 @@ export function RouteMap() {
             id="routes-title"
             kicker="One stage for the world"
             title="From around the world to Hanoi"
-            lead="Round 1 is fully online, so teams can join from anywhere in Vietnam or around the world. The Top 10 finalists come together for a live pitch on Finals Day at VinUniversity."
+            lead="Round 1 is fully online, so teams can join from anywhere in Vietnam or around the world. The Top 15 finalists come together for a live pitch on Finals Day at VinUniversity."
           />
-          <div className="mt-8 grid grid-cols-3 gap-3" data-reveal="blocks">
+          <div className="mt-8 grid grid-cols-2 gap-3" data-reveal="blocks">
             {[
-              ["11", "cities flying in"],
               ["100%", "online Round 1"],
               ["Apr 10", "Finals in Hanoi"],
             ].map(([n, l]) => (

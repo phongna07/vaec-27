@@ -22,9 +22,9 @@ pnpm build    # static site → out/
 
 **Everything editable is in [`src/content/site.ts`](src/content/site.ts)**: links (Google Form, booklet, socials), dates, countdown targets, stats, Hall of Fame winners/videos/photos, timeline, criteria, prizes, FAQ, judges & mentors, footer.
 
-- **Registration link**: change `links.register`. The QR code is regenerated from it at build time.
-- **"To be announced"**: leave a value `undefined` (e.g. `links.submit`, `rules.meta[].v`, a person's `name`) to show the red TBA pill.
-- **Hall of Fame**: set `video.url` to the recap link. Put photos in `public/hof/<year>/` and replace each `null` slot in `photos` with `{ src: "/hof/2026/1.webp", alt: "Photo description" }`.
+- **Registration link**: change `links.register`. The QR code and the "Submit via" link are generated from it at build time.
+- **"To be announced"**: leave a value `undefined` (e.g. `rules.meta[].v`, a person's `name`) to show the red TBA pill.
+- **Hall of Fame**: shows one season (`hallOfFame`). Set `video.url` to the recap link. Save each photo in `public/hof/<year>/` as `<n>.webp` (1440px wide) and `<n>-sm.webp` (720px), then point `src` at it without the extension, e.g. `/hof/2026/1`.
 - **People**: put photos in `public/people/` and set `photo: "/people/name.webp"`.
 - **Timeline "Now" tag**: computed automatically from `start`/`end` (GMT+7).
 - **Countdown**: counts to `dates.round1Deadline`, then switches to `dates.finals`.
