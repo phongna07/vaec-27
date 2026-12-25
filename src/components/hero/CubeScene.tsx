@@ -23,6 +23,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
+import { getScrollY } from "@/lib/scrollBus";
 import { createInstancedGlassMaterial, hexToLinear } from "./glassMaterial";
 
 /* ------------------------------------------------------------------ */
@@ -357,7 +358,28 @@ export default function CubeScene({ onReady, satellites = true, distance = 10.5 
       const layerMeshes: InstancedMesh[] = [];
       const dummy = new Object3D();
 
-      // Direct scale+translation matrix writes (slabs never rotate independently)
+      // Static scale/identity components are initialized once; scroll explode only updates translation
+      const initLayerMatrices = () => {
+        for (let l = 0; l < 3; l++) {
+          const blocks = layerData[l];
+          const mesh = layerMeshes[l];
+          const arr = mesh.instanceMatrix.array as Float32Array;
+          arr.fill(0);
+          for (let i = 0; i < blocks.length; i++) {
+            const b = blocks[i];
+            const o = i * 16;
+            arr[o] = b.sx;
+            arr[o + 5] = b.sy;
+            arr[o + 10] = b.sz;
+            arr[o + 12] = b.px;
+            arr[o + 13] = b.py;
+            arr[o + 14] = b.pz;
+            arr[o + 15] = 1;
+          }
+          mesh.instanceMatrix.needsUpdate = true;
+        }
+      };
+
       const updateLayerMatrices = (explode: number) => {
         const xyScale = 1 + explode * 0.55;
         const yScale = 1 + explode * 0.9;
@@ -368,22 +390,9 @@ export default function CubeScene({ onReady, satellites = true, distance = 10.5 
           for (let i = 0; i < blocks.length; i++) {
             const b = blocks[i];
             const o = i * 16;
-            arr[o] = b.sx;
-            arr[o + 1] = 0;
-            arr[o + 2] = 0;
-            arr[o + 3] = 0;
-            arr[o + 4] = 0;
-            arr[o + 5] = b.sy;
-            arr[o + 6] = 0;
-            arr[o + 7] = 0;
-            arr[o + 8] = 0;
-            arr[o + 9] = 0;
-            arr[o + 10] = b.sz;
-            arr[o + 11] = 0;
             arr[o + 12] = b.px * xyScale;
             arr[o + 13] = b.py * yScale;
             arr[o + 14] = b.pz * xyScale;
-            arr[o + 15] = 1;
           }
           mesh.instanceMatrix.needsUpdate = true;
         }
@@ -400,7 +409,7 @@ export default function CubeScene({ onReady, satellites = true, distance = 10.5 
         layerGroups.push(g);
         layerMeshes.push(mesh);
       }
-      updateLayerMatrices(0);
+      initLayerMatrices();
 
       // Satellites as 1 single InstancedMesh sharing the same glass material (skip GPU allocation when disabled)
       let satMesh: InstancedMesh | null = null;
@@ -512,8 +521,8 @@ export default function CubeScene({ onReady, satellites = true, distance = 10.5 
         tilt.y += (pointer.x * 0.55 - tilt.y) * k;
         outer.rotation.set(0.52 + spin.x + tilt.x, -0.78 + spin.y + tilt.y, 0.06);
 
-        // Scroll explode (using cached heroHeight — zero layout thrashing)
-        const p = heroHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / (heroHeight * 0.85))) : 0;
+        // Scroll explode (synchronized with Lenis via scrollBus — zero layout thrashing or frame lag)
+        const p = heroHeight > 0 ? Math.min(1, Math.max(0, getScrollY() / (heroHeight * 0.85))) : 0;
         explode += (p - explode) * k;
         if (Math.abs(explode - lastExplode) > 0.0002) {
           updateLayerMatrices(explode);

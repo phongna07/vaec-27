@@ -5,8 +5,10 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
+import { emitScroll, setLenisActive } from "@/lib/scrollBus";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+gsap.ticker.lagSmoothing(0);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 declare global {
@@ -43,7 +45,7 @@ export default function MotionEngine() {
     const root = document.documentElement;
     const mm = gsap.matchMedia();
 
-    // Pause offscreen infinite animations (CSS .anim, hanoi-ring) and release offscreen GPU layers
+    // Pause offscreen infinite animations (CSS .anim) and resume smoothly ahead of the viewport
     const scopeIO = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -55,7 +57,7 @@ export default function MotionEngine() {
           }
         }
       },
-      { rootMargin: "60px 0px", threshold: 0 },
+      { rootMargin: "250px 0px", threshold: 0 },
     );
     document.querySelectorAll<HTMLElement>("[data-anim-scope]").forEach((el) => scopeIO.observe(el));
 
@@ -88,16 +90,63 @@ export default function MotionEngine() {
 
         if (!lenis) return;
         window.__lenis = lenis;
-        lenis.on("scroll", ScrollTrigger.update);
+        setLenisActive(true);
 
         let alive = true;
+        let scrolling = false;
+        let scrollIdleTimer: ReturnType<typeof setTimeout> | null = null;
         const cancelTasks = new Set<() => void>();
         const splits = new Map<HTMLElement, SplitText>();
         const revealedSplits = new WeakSet<HTMLElement>();
+        const pendingPrep: HTMLElement[] = [];
+        const pendingReverts: Array<{ el: HTMLElement; split: SplitText }> = [];
+        let idleFlushScheduled = false;
 
-        /* --- One-shot reveals driven by off-main-thread IntersectionObserver + GSAP tweens ---
-         * Keeps the exact same GSAP motion while cutting ~50 ScrollTrigger instances down to 0
-         * (zero scroll-frame checks and zero resize reflows for static reveals). */
+        const scheduleIdleFlush = () => {
+          if (!alive || scrolling || idleFlushScheduled) return;
+          if (!pendingPrep.length && !pendingReverts.length) return;
+          idleFlushScheduled = true;
+          const cancel = runIdle(() => {
+            cancelTasks.delete(cancel);
+            idleFlushScheduled = false;
+            if (!alive || scrolling) return;
+
+            // Prioritize pre-splitting upcoming headings (1 per idle slice), then revert completed ones
+            while (pendingPrep.length) {
+              const nextEl = pendingPrep.shift()!;
+              if (!revealedSplits.has(nextEl) && !splits.has(nextEl)) {
+                ensureSplit(nextEl);
+                break;
+              }
+            }
+            if (!pendingPrep.length && pendingReverts.length) {
+              const item = pendingReverts.shift()!;
+              if (splits.get(item.el) === item.split) {
+                item.split.revert();
+                splits.delete(item.el);
+              }
+            }
+            if (pendingPrep.length || pendingReverts.length) {
+              scheduleIdleFlush();
+            }
+          }, 500);
+          cancelTasks.add(cancel);
+        };
+
+        // Sync Lenis -> shared scroll bus (Nav bar, CubeScene) & ScrollTrigger in the exact same frame
+        lenis.on("scroll", ({ scroll, limit }) => {
+          scrolling = true;
+          if (scrollIdleTimer) clearTimeout(scrollIdleTimer);
+          scrollIdleTimer = setTimeout(() => {
+            scrolling = false;
+            scheduleIdleFlush();
+          }, 450);
+          emitScroll(scroll, limit);
+          ScrollTrigger.update();
+        });
+        emitScroll(lenis.scroll, lenis.limit);
+
+        /* --- One-shot reveals driven by off-main-thread IntersectionObserver + GSAP tweens --- */
         const bars = gsap.utils.toArray<HTMLElement>("[data-bar]");
         const barIndex = new WeakMap<HTMLElement, number>();
         bars.forEach((el, i) => barIndex.set(el, i));
@@ -127,13 +176,13 @@ export default function MotionEngine() {
 
         const animateSplit = (el: HTMLElement, instant: boolean) => {
           if (!alive || revealedSplits.has(el)) return;
-          // The reveal can run before idle preparation. Prepare before marking it revealed.
           const split = instant ? splits.get(el) : ensureSplit(el);
           revealedSplits.add(el);
           if (instant || !split) {
             if (split) {
-              split.revert();
-              splits.delete(el);
+              gsap.set(split.lines, { yPercent: 0, opacity: 1 });
+              pendingReverts.push({ el, split });
+              scheduleIdleFlush();
             }
             gsap.set(el, { opacity: 1 });
             return;
@@ -148,15 +197,9 @@ export default function MotionEngine() {
               delay: Number(el.dataset.delay || 0),
               force3D: true,
               onComplete: () => {
-                // Defer DOM teardown to an idle slot so reverting never causes mid-scroll jank
-                const cancel = runIdle(() => {
-                  cancelTasks.delete(cancel);
-                  if (alive && splits.get(el) === split) {
-                    split.revert();
-                    splits.delete(el);
-                  }
-                }, 600);
-                cancelTasks.add(cancel);
+                // Only revert SplitText DOM after scrolling has completely stopped (zero mid-scroll reflows)
+                pendingReverts.push({ el, split });
+                scheduleIdleFlush();
               },
             });
           });
@@ -164,6 +207,7 @@ export default function MotionEngine() {
 
         const revealIO = new IntersectionObserver(
           (entries) => {
+            const toRun: Array<{ handler: (instant: boolean) => void; instant: boolean }> = [];
             for (const entry of entries) {
               const passed = entry.boundingClientRect.bottom <= 0;
               if (!entry.isIntersecting && !passed) continue;
@@ -172,8 +216,11 @@ export default function MotionEngine() {
               const handler = revealHandlers.get(el);
               if (handler) {
                 revealHandlers.delete(el);
-                handler(passed && !entry.isIntersecting);
+                toRun.push({ handler, instant: passed && !entry.isIntersecting });
               }
+            }
+            for (let i = 0; i < toRun.length; i++) {
+              toRun[i].handler(toRun[i].instant);
             }
           },
           { rootMargin: "0px 0px -10% 0px", threshold: 0 },
@@ -301,33 +348,17 @@ export default function MotionEngine() {
           });
         });
 
-        /* --- split headlines: pre-split during idle well before viewport, reveal via revealIO --- */
-        let splitPrepIO: IntersectionObserver | null = null;
+        /* --- split headlines: pre-split during idle BEFORE user scrolls down, reveal via revealIO --- */
         const observeSplitHeadlines = () => {
           if (!alive) return;
           const headings = gsap.utils.toArray<HTMLElement>('[data-reveal="split"]');
           if (!headings.length) return;
 
-          splitPrepIO = new IntersectionObserver(
-            (entries) => {
-              for (const entry of entries) {
-                if (!entry.isIntersecting) continue;
-                const el = entry.target as HTMLElement;
-                splitPrepIO?.unobserve(el);
-                const cancel = runIdle(() => {
-                  cancelTasks.delete(cancel);
-                  ensureSplit(el);
-                }, 400);
-                cancelTasks.add(cancel);
-              }
-            },
-            { rootMargin: "650px 0px", threshold: 0 },
-          );
-
           headings.forEach((el) => {
-            splitPrepIO!.observe(el);
+            pendingPrep.push(el);
             observeReveal(el, (instant) => animateSplit(el, instant));
           });
+          scheduleIdleFlush();
         };
 
         if (document.fonts?.ready) {
@@ -336,25 +367,69 @@ export default function MotionEngine() {
           observeSplitHeadlines();
         }
 
-        /* --- parallax (continuous scroll scrub via ScrollTrigger) --- */
+        // Re-wrap any pre-split unrevealed headings cleanly if viewport width changes
+        let lastWinW = window.innerWidth;
+        let widthResizeTimer: ReturnType<typeof setTimeout> | null = null;
+        const onWinResize = () => {
+          const w = window.innerWidth;
+          if (w === lastWinW) return;
+          lastWinW = w;
+          if (widthResizeTimer) clearTimeout(widthResizeTimer);
+          widthResizeTimer = setTimeout(() => {
+            if (!alive) return;
+            splits.forEach((split, el) => {
+              if (!revealedSplits.has(el)) {
+                split.revert();
+                splits.delete(el);
+                gsap.set(el, { opacity: 0 });
+                pendingPrep.push(el);
+              }
+            });
+            scheduleIdleFlush();
+          }, 180);
+        };
+        window.addEventListener("resize", onWinResize, { passive: true });
+
+        /* --- parallax (continuous scroll scrub via ScrollTrigger, dynamic will-change) --- */
         gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
           const speed = Number(el.dataset.parallax);
           gsap.to(el, {
             yPercent: -speed * 100,
             ease: "none",
             force3D: true,
-            scrollTrigger: { trigger: el.parentElement ?? el, start: "top bottom", end: "bottom top", scrub: true },
+            scrollTrigger: {
+              trigger: el.parentElement ?? el,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
+              onToggle: (self) => {
+                el.style.willChange = self.isActive ? "transform" : "auto";
+              },
+            },
           });
         });
 
-        /* --- timeline progress (continuous scroll scrub + bidirectional step lit state) --- */
+        /* --- timeline progress (locked directly to Lenis's smooth scroll frame via scrub: true) --- */
         gsap.utils.toArray<HTMLElement>("[data-timeline]").forEach((el) => {
           const bar = el.querySelector<HTMLElement>("[data-timeline-bar]");
           if (bar)
             gsap.fromTo(
               bar,
               { scaleY: 0 },
-              { scaleY: 1, ease: "none", force3D: true, scrollTrigger: { trigger: el, start: "top 70%", end: "bottom 60%", scrub: 0.6 } },
+              {
+                scaleY: 1,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top 70%",
+                  end: "bottom 60%",
+                  scrub: true,
+                  onToggle: (self) => {
+                    bar.style.willChange = self.isActive ? "transform" : "auto";
+                  },
+                },
+              },
             );
           el.querySelectorAll<HTMLElement>("[data-step]").forEach((step) => {
             ScrollTrigger.create({
@@ -383,15 +458,18 @@ export default function MotionEngine() {
 
         return () => {
           alive = false;
+          setLenisActive(false);
           if (refreshTimer) clearTimeout(refreshTimer);
+          if (scrollIdleTimer) clearTimeout(scrollIdleTimer);
+          if (widthResizeTimer) clearTimeout(widthResizeTimer);
           cancelTasks.forEach((cancel) => cancel());
           cancelTasks.clear();
           revealIO.disconnect();
-          splitPrepIO?.disconnect();
           splits.forEach((s) => s.revert());
           splits.clear();
           document.removeEventListener("click", onClick);
           window.removeEventListener("load", scheduleRefresh);
+          window.removeEventListener("resize", onWinResize);
           lenis?.destroy();
           window.__lenis = undefined;
         };

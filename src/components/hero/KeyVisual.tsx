@@ -25,6 +25,7 @@ export function KeyVisual() {
   const stage = useRef<HTMLDivElement>(null);
   const [mountCube, setMountCube] = useState(false);
   const [ready, setReady] = useState(false);
+  const [fallbackHidden, setFallbackHidden] = useState(false);
   const handleReady = useCallback(() => setReady(true), []);
   const wakeCube = useCallback(() => setMountCube(true), []);
 
@@ -70,6 +71,13 @@ export function KeyVisual() {
   useEffect(() => {
     const el = stage.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
+
+    // Cache parallax layer nodes + numeric depths once; write transform directly (zero CSS var subtree recalc)
+    const layers = Array.from(el.querySelectorAll<HTMLElement>("[data-depth]")).map((node) => ({
+      node,
+      d: Number(node.dataset.depth) || 1,
+    }));
+
     let raf = 0;
     let inView = true;
     let tx = 0, ty = 0, x = 0, y = 0;
@@ -83,8 +91,10 @@ export function KeyVisual() {
       }
       x += (tx - x) * 0.08;
       y += (ty - y) * 0.08;
-      el.style.setProperty("--px", x.toFixed(4));
-      el.style.setProperty("--py", y.toFixed(4));
+      for (let i = 0; i < layers.length; i++) {
+        const { node, d } = layers[i];
+        node.style.transform = `translate3d(${(x * d * -14).toFixed(2)}px, ${(y * d * -10).toFixed(2)}px, 0)`;
+      }
       raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(loop) : 0;
     };
     const onMove = (e: PointerEvent) => {
@@ -128,7 +138,7 @@ export function KeyVisual() {
       style={{ animationDelay: "0.08s" }}
     >
       {/* halo rays behind the cube */}
-      <div aria-hidden className="kv-layer pointer-events-none absolute top-[-16%] left-[-14%] w-[128%] [--d:0.4]">
+      <div aria-hidden data-depth="0.4" className="kv-layer pointer-events-none absolute top-[-16%] left-[-14%] w-[128%]">
         <img
           src={asset("/brand/kv/halo.webp")}
           srcSet={`${asset("/brand/kv/halo-sm.webp")} 640w, ${asset("/brand/kv/halo.webp")} 1200w`}
@@ -142,19 +152,22 @@ export function KeyVisual() {
         />
       </div>
       {/* interactive WebGL cube (drag to pivot); official artwork until the first frame renders */}
-      <div className="kv-layer absolute top-[-4%] left-[6%] aspect-square w-[88%] [--d:1.2]">
-        <img
-          src={asset("/brand/kv/rubik.webp")}
-          srcSet={`${asset("/brand/kv/rubik-sm.webp")} 560w, ${asset("/brand/kv/rubik.webp")} 900w`}
-          sizes="(max-width: 900px) 340px, 535px"
-          alt=""
-          aria-hidden
-          width={900}
-          height={764}
-          fetchPriority="high"
-          decoding="async"
-          className={`pointer-events-none absolute top-[10%] left-[4%] w-[92%] transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
-        />
+      <div data-depth="1.2" className="kv-layer absolute top-[-4%] left-[6%] aspect-square w-[88%]">
+        {!fallbackHidden && (
+          <img
+            src={asset("/brand/kv/rubik.webp")}
+            srcSet={`${asset("/brand/kv/rubik-sm.webp")} 560w, ${asset("/brand/kv/rubik.webp")} 900w`}
+            sizes="(max-width: 900px) 340px, 535px"
+            alt=""
+            aria-hidden
+            width={900}
+            height={764}
+            fetchPriority="high"
+            decoding="async"
+            onTransitionEnd={() => ready && setFallbackHidden(true)}
+            className={`pointer-events-none absolute top-[10%] left-[4%] w-[92%] transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`}
+          />
+        )}
         {mountCube && <CubeScene onReady={handleReady} satellites={false} distance={8.8} />}
       </div>
       {/* hand sits in front of the cube (pointer-transparent, so dragging still reaches the canvas);
@@ -168,10 +181,11 @@ export function KeyVisual() {
         width={1200}
         height={393}
         decoding="async"
-        className="kv-layer pointer-events-none absolute top-[64%] left-[2%] w-[118%] max-w-none [--d:0.7]"
+        data-depth="0.7"
+        className="kv-layer pointer-events-none absolute top-[64%] left-[2%] w-[118%] max-w-none"
       />
       {BRICKS.map(([f, l, t, w, d, delay, iw, ih]) => (
-        <div key={f} aria-hidden className="kv-layer pointer-events-none absolute" style={{ left: `${l}%`, top: `${t}%`, width: `${w}%`, ["--d" as string]: d }}>
+        <div key={f} aria-hidden data-depth={d} className="kv-layer pointer-events-none absolute" style={{ left: `${l}%`, top: `${t}%`, width: `${w}%` }}>
           <img
             src={asset(`/brand/kv/${f}.webp`)}
             alt=""

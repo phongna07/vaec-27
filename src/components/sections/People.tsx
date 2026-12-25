@@ -70,7 +70,7 @@ export function People() {
 
   return (
     <section id="judges" className="band relative isolate overflow-hidden bg-[var(--indigo-950)]" aria-labelledby="judges-title">
-      <div aria-hidden className="blob -top-20 right-0 h-[380px] w-[380px] bg-[#5865f2] opacity-25" />
+      <div aria-hidden className="blob -top-20 right-0 h-[380px] w-[380px] text-[#5865f2] opacity-25" />
       <Ribbon flip className="top-[18%] left-[-16%] w-[min(460px,55vw)] opacity-45" />
       <div className="wrap relative">
         <div>

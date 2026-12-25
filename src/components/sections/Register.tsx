@@ -14,11 +14,11 @@ export async function Register() {
       <div className="wrap">
         <div
           className="edge relative isolate grid items-center gap-10 overflow-hidden rounded-[28px] p-[clamp(24px,5vw,64px)] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"
-          style={{ background: "linear-gradient(135deg, #1436ac 0%, #1442d1 38%, #285fc0 72%, #52b5e9 100%)" }}
+          style={{ ["--edge-fill" as string]: "linear-gradient(135deg, #1436ac 0%, #1442d1 38%, #285fc0 72%, #52b5e9 100%)" }}
           data-reveal="up"
         >
-          <div aria-hidden className="blob -top-24 -right-24 h-80 w-80 bg-[#1aeefa] opacity-40" />
-          <div aria-hidden className="blob -bottom-32 left-1/3 h-80 w-80 bg-[#f47d29] opacity-25" />
+          <div aria-hidden className="blob -top-24 -right-24 h-80 w-80 text-[#1aeefa] opacity-40" />
+          <div aria-hidden className="blob -bottom-32 left-1/3 h-80 w-80 text-[#f47d29] opacity-25" />
 
           <div className="relative">
             <p className="kicker !text-white/90" data-reveal="up">

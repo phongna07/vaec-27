@@ -28,7 +28,7 @@ function easeInOutQuad(t: number): number {
   return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) * (-2 * t + 2) * 0.5;
 }
 
-/** Cubic Bezier solver for arbitrary (x1, y1, x2, y2). */
+/** Cubic Bezier solver used once at module load to build fast LUTs. */
 function solveBezier(x: number, x1: number, y1: number, x2: number, y2: number): number {
   let t = x;
   for (let i = 0; i < 4; i++) {
@@ -42,11 +42,33 @@ function solveBezier(x: number, x1: number, y1: number, x2: number, y2: number):
   return 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t;
 }
 
+const LUT_SIZE = 128;
+function buildBezierLut(x1: number, y1: number, x2: number, y2: number): Float32Array {
+  const lut = new Float32Array(LUT_SIZE + 1);
+  for (let i = 0; i <= LUT_SIZE; i++) {
+    lut[i] = solveBezier(i / LUT_SIZE, x1, y1, x2, y2);
+  }
+  return lut;
+}
+
+function sampleLut(lut: Float32Array, x: number): number {
+  const scaled = clamp01(x) * LUT_SIZE;
+  const idx = scaled | 0;
+  if (idx >= LUT_SIZE) return lut[LUT_SIZE];
+  const frac = scaled - idx;
+  return lut[idx] + (lut[idx + 1] - lut[idx]) * frac;
+}
+
 /** Exact match for SMIL keySplines=".45 0 .55 1". */
-const easeRoute = (x: number) => solveBezier(x, 0.45, 0, 0.55, 1);
+const ROUTE_LUT = buildBezierLut(0.45, 0, 0.55, 1);
+const easeRoute = (x: number) => sampleLut(ROUTE_LUT, x);
 
 /** Exact match for CSS .hanoi-ring cubic-bezier(0.2, 0.7, 0.3, 1). */
-const easeRing = (x: number) => solveBezier(x, 0.2, 0.7, 0.3, 1);
+const RING_LUT = buildBezierLut(0.2, 0.7, 0.3, 1);
+const easeRing = (x: number) => sampleLut(RING_LUT, x);
+
+const DASH_FLOW: number[] = [3.5, 8.5];
+const DASH_NONE: number[] = [];
 
 function scheduleIdle(fn: () => void, timeout = 400): () => void {
   const ric = window.requestIdleCallback as ((cb: IdleRequestCallback, opts?: IdleRequestOptions) => number) | undefined;
@@ -61,12 +83,12 @@ function scheduleIdle(fn: () => void, timeout = 400): () => void {
 }
 
 /**
- * Unified GPU-backed 2D Canvas renderer for the RouteMap section.
+ * Dual-layer GPU-backed 2D Canvas renderer for the RouteMap section.
  *
- * Pre-decodes & bakes `/map/asia.svg` + its radial edge fade onto an offscreen bitmap
- * during idle before the user scrolls down, then renders all reveal & ambient animations
- * (land fade, base route draw-in, city dots, Hanoi glow/rings, flowing dashes, flight orbs)
- * in a single < 0.3 ms/frame pass with zero SVG DOM repaints or layout queries.
+ * - Static base canvas holds the pre-baked Asia land bitmap (+ static base routes once
+ *   revealed), faded via compositor opacity with zero per-frame land blits.
+ * - Lightweight overlay canvas renders only the animated elements (one combined Path2D
+ *   for flowing dashes, pre-rendered sprites for orbs/cities/Hanoi glow, and 2 rings).
  */
 export function RouteMapCanvas({
   landSrc,
@@ -83,15 +105,18 @@ export function RouteMapCanvas({
   width: number;
   height: number;
 }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const baseCanvasRef = useRef<HTMLCanvasElement>(null);
+  const animCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d", { alpha: true });
-    if (!ctx) return;
+    const baseCanvas = baseCanvasRef.current;
+    const animCanvas = animCanvasRef.current;
+    if (!baseCanvas || !animCanvas) return;
+    const baseCtx = baseCanvas.getContext("2d", { alpha: true });
+    const ctx = animCanvas.getContext("2d", { alpha: true });
+    if (!baseCtx || !ctx) return;
 
-    const figureEl = canvas.closest<HTMLElement>("[data-map]");
+    const figureEl = animCanvas.closest<HTMLElement>("[data-map]");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isMobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
 
@@ -118,7 +143,6 @@ export function RouteMapCanvas({
     });
 
     const citySprite = makeSprite(40, (sctx, half) => {
-      // Scale factor: 9 map units -> half px
       const unit = half / 9;
       sctx.fillStyle = "rgba(82,181,233,0.25)";
       sctx.beginPath();
@@ -138,11 +162,14 @@ export function RouteMapCanvas({
       sctx.fillRect(0, 0, half * 2, half * 2);
     });
 
-    // Precompute full route paths + per-route timing
+    // Combine all routes into ONE Path2D for steady-state single-call stroking
+    const allRoutesPath = new Path2D();
     const prepared = routes.map((r, i) => {
       const fullPath = new Path2D();
       fullPath.moveTo(r.x, r.y);
       fullPath.quadraticCurveTo(r.cx, r.cy, hx, hy);
+      allRoutesPath.moveTo(r.x, r.y);
+      allRoutesPath.quadraticCurveTo(r.cx, r.cy, hx, hy);
       return {
         x: r.x,
         y: r.y,
@@ -155,63 +182,96 @@ export function RouteMapCanvas({
         fullPath,
       };
     });
+    const baseRoutesDoneAt = 0.25 + (prepared.length - 1) * 0.03 + 0.8;
 
     const routeGrad = ctx.createLinearGradient(0, 0, width, 0);
     routeGrad.addColorStop(0, "#52B5E9");
     routeGrad.addColorStop(1, "#1AEEFA");
 
-    // --- Offscreen pre-baked land bitmap (SVG + radial fade mask baked ONCE) ---
+    // --- Static base canvas (land bitmap + static base routes once drawn) ---
     let landImg: HTMLImageElement | null = null;
-    let landCanvas: HTMLCanvasElement | null = null;
     let landLoaded = false;
     let landLoading = false;
+    let baseHasRoutes = reduced;
+    let lastBaseAlpha = -1;
 
-    let scaleX = 1;
-    let scaleY = 1;
-    let cw = 0;
-    let ch = 0;
+    let cssW = 0;
+    let cssH = 0;
+    let baseW = 0;
+    let baseH = 0;
+    let animW = 0;
+    let animH = 0;
+    let animScaleX = 1;
+    let animScaleY = 1;
 
-    const bakeLand = () => {
-      if (!landImg || !landLoaded || cw === 0 || ch === 0) return;
-      if (!landCanvas) landCanvas = document.createElement("canvas");
-      landCanvas.width = cw;
-      landCanvas.height = ch;
-      const lctx = landCanvas.getContext("2d");
-      if (!lctx) return;
+    const paintBaseCanvas = () => {
+      if (baseW === 0 || baseH === 0) return;
+      baseCtx.setTransform(1, 0, 0, 1, 0, 0);
+      baseCtx.clearRect(0, 0, baseW, baseH);
 
-      lctx.clearRect(0, 0, cw, ch);
-      lctx.globalCompositeOperation = "source-over";
-      lctx.drawImage(landImg, 0, 0, cw, ch);
+      if (landImg && landLoaded) {
+        baseCtx.globalCompositeOperation = "source-over";
+        baseCtx.drawImage(landImg, 0, 0, baseW, baseH);
 
-      // Bake exact CSS mask: radial-gradient(75% 70% at 50% 50%, #000 62%, transparent 100%)
-      lctx.save();
-      lctx.globalCompositeOperation = "destination-in";
-      lctx.translate(cw * 0.5, ch * 0.5);
-      lctx.scale(cw * 0.75, ch * 0.7);
-      const maskGrad = lctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-      maskGrad.addColorStop(0, "rgba(0,0,0,1)");
-      maskGrad.addColorStop(0.62, "rgba(0,0,0,1)");
-      maskGrad.addColorStop(1, "rgba(0,0,0,0)");
-      lctx.fillStyle = maskGrad;
-      lctx.fillRect(-1, -1, 2, 2);
-      lctx.restore();
+        // Bake exact CSS mask: radial-gradient(75% 70% at 50% 50%, #000 62%, transparent 100%)
+        baseCtx.save();
+        baseCtx.globalCompositeOperation = "destination-in";
+        baseCtx.translate(baseW * 0.5, baseH * 0.5);
+        baseCtx.scale(baseW * 0.75, baseH * 0.7);
+        const maskGrad = baseCtx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        maskGrad.addColorStop(0, "rgba(0,0,0,1)");
+        maskGrad.addColorStop(0.62, "rgba(0,0,0,1)");
+        maskGrad.addColorStop(1, "rgba(0,0,0,0)");
+        baseCtx.fillStyle = maskGrad;
+        baseCtx.fillRect(-1, -1, 2, 2);
+        baseCtx.restore();
+      }
+
+      if (baseHasRoutes) {
+        baseCtx.save();
+        baseCtx.globalCompositeOperation = "source-over";
+        baseCtx.setTransform(baseW / width, 0, 0, baseH / height, 0, 0);
+        baseCtx.globalAlpha = 0.45;
+        baseCtx.strokeStyle = "#5865F2";
+        baseCtx.lineWidth = 1.1;
+        baseCtx.lineCap = "round";
+        baseCtx.stroke(allRoutesPath);
+        baseCtx.restore();
+      }
     };
 
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return false;
-      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
-      const nextW = Math.round(rect.width * dpr);
-      const nextH = Math.round(rect.height * dpr);
-      if (nextW === cw && nextH === ch) return false;
-      cw = nextW;
-      ch = nextH;
-      canvas.width = cw;
-      canvas.height = ch;
-      scaleX = cw / width;
-      scaleY = ch / height;
-      if (landLoaded) bakeLand();
+    const applySize = (w: number, h: number) => {
+      if (w <= 0 || h <= 0) return false;
+      cssW = w;
+      cssH = h;
+      const dpr = window.devicePixelRatio || 1;
+      const baseDpr = Math.min(dpr, isMobile ? 1.5 : 1.75);
+      const animDpr = Math.min(dpr, isMobile ? 1.25 : 1.5);
+      const nextBaseW = Math.round(w * baseDpr);
+      const nextBaseH = Math.round(h * baseDpr);
+      const nextAnimW = Math.round(w * animDpr);
+      const nextAnimH = Math.round(h * animDpr);
+      if (nextBaseW === baseW && nextBaseH === baseH && nextAnimW === animW && nextAnimH === animH) return false;
+
+      baseW = nextBaseW;
+      baseH = nextBaseH;
+      animW = nextAnimW;
+      animH = nextAnimH;
+      baseCanvas.width = baseW;
+      baseCanvas.height = baseH;
+      animCanvas.width = animW;
+      animCanvas.height = animH;
+      animScaleX = animW / width;
+      animScaleY = animH / height;
+      paintBaseCanvas();
       return true;
+    };
+
+    const ensureSize = () => {
+      if (cssW > 0 && cssH > 0) return false;
+      const w = animCanvas.clientWidth;
+      const h = animCanvas.clientHeight;
+      return applySize(w, h);
     };
 
     // --- Reveal & loop state ---
@@ -219,39 +279,39 @@ export function RouteMapCanvas({
     let inView = false;
     let tabVisible = !document.hidden;
     let revealed = reduced;
-    let revealStart = reduced ? -10 : 0; // seconds; -10 means reveal already complete
+    let revealStart = reduced ? -10 : 0;
+
+    const setBaseOpacity = (alpha: number) => {
+      if (alpha === lastBaseAlpha) return;
+      lastBaseAlpha = alpha;
+      baseCanvas.style.opacity = alpha >= 1 ? "1" : alpha <= 0 ? "0" : alpha.toFixed(3);
+    };
+    setBaseOpacity(reduced ? 1 : 0);
 
     const draw = (nowMs: number) => {
-      if (cw === 0 || ch === 0) return;
+      if (animW === 0 || animH === 0) return;
       const timeSec = nowMs * 0.001;
       const rt = reduced ? 10 : Math.max(0, timeSec - revealStart);
 
-      ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+      // 1. Static land canvas opacity fade (compositor-only, zero land redraws!)
+      setBaseOpacity(rt >= 0.6 ? 1 : easeOutQuad(clamp01(rt / 0.6)));
+
+      ctx.setTransform(animScaleX, 0, 0, animScaleY, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Pre-baked Asia land bitmap (0.00s -> 0.60s, power2.out)
-      if (landCanvas) {
-        const landAlpha = rt >= 0.6 ? 1 : easeOutQuad(clamp01(rt / 0.6));
-        if (landAlpha > 0.001) {
-          ctx.globalAlpha = landAlpha;
-          ctx.drawImage(landCanvas, 0, 0, width, height);
-        }
-      }
-
-      // 2. Base routes draw-in (0.25s + i*0.03s, dur 0.8s, power2.inOut)
+      // 2. Base routes draw-in (0.25s..baseRoutesDoneAt); once complete, bake onto static baseCanvas ONCE
       if (rt >= 0.25) {
-        ctx.globalAlpha = 0.45;
-        ctx.strokeStyle = "#5865F2";
-        ctx.lineWidth = 1.1;
-        ctx.lineCap = "round";
-        ctx.setLineDash([]);
-
-        const allDrawn = rt >= 0.25 + (prepared.length - 1) * 0.03 + 0.8;
-        if (allDrawn) {
-          for (let i = 0; i < prepared.length; i++) {
-            ctx.stroke(prepared[i].fullPath);
+        if (rt >= baseRoutesDoneAt) {
+          if (!baseHasRoutes) {
+            baseHasRoutes = true;
+            paintBaseCanvas();
           }
         } else {
+          ctx.globalAlpha = 0.45;
+          ctx.strokeStyle = "#5865F2";
+          ctx.lineWidth = 1.1;
+          ctx.lineCap = "round";
+          ctx.setLineDash(DASH_NONE);
           for (let i = 0; i < prepared.length; i++) {
             const r = prepared[i];
             const prog = clamp01((rt - r.routeDelay) / 0.8);
@@ -260,7 +320,6 @@ export function RouteMapCanvas({
               ctx.stroke(r.fullPath);
             } else {
               const p = easeInOutQuad(prog);
-              // Exact de Casteljau partial quadratic Bezier from 0..p
               const q0x = r.x + (r.cx - r.x) * p;
               const q0y = r.y + (r.cy - r.y) * p;
               const q1x = r.cx + (hx - r.cx) * p;
@@ -276,18 +335,16 @@ export function RouteMapCanvas({
         }
       }
 
-      // 3. Flowing cyan dashes + glowing flight orbs (fade in 0.90s -> 1.40s)
+      // 3. Flowing cyan dashes (single combined Path2D + flat butt caps) + glowing flight orbs
       if (rt >= 0.9) {
         const flowAlpha = rt >= 1.4 ? 1 : clamp01((rt - 0.9) / 0.5);
         ctx.globalAlpha = flowAlpha;
         ctx.strokeStyle = routeGrad;
         ctx.lineWidth = 1.8;
-        ctx.lineCap = "round";
-        ctx.setLineDash([3, 9]);
+        ctx.lineCap = "butt";
+        ctx.setLineDash(DASH_FLOW);
         ctx.lineDashOffset = reduced ? 0 : -(((timeSec % 1.6) / 1.6) * 24);
-        for (let i = 0; i < prepared.length; i++) {
-          ctx.stroke(prepared[i].fullPath);
-        }
+        ctx.stroke(allRoutesPath);
 
         if (!reduced) {
           for (let i = 0; i < prepared.length; i++) {
@@ -304,18 +361,26 @@ export function RouteMapCanvas({
 
       // 4. City dots (0.15s + i*0.03s, dur 0.45s, power3.out, y: +10 -> 0)
       if (rt >= 0.15) {
-        for (let i = 0; i < prepared.length; i++) {
-          const r = prepared[i];
-          const prog = clamp01((rt - r.cityDelay) / 0.45);
-          if (prog <= 0) continue;
-          const e = prog >= 1 ? 1 : easeOutCubic(prog);
-          ctx.globalAlpha = e;
-          const dy = (1 - e) * 10;
-          ctx.drawImage(citySprite, r.x - 9, r.y + dy - 9, 18, 18);
+        if (rt >= 0.15 + (prepared.length - 1) * 0.03 + 0.45) {
+          ctx.globalAlpha = 1;
+          for (let i = 0; i < prepared.length; i++) {
+            const r = prepared[i];
+            ctx.drawImage(citySprite, r.x - 9, r.y - 9, 18, 18);
+          }
+        } else {
+          for (let i = 0; i < prepared.length; i++) {
+            const r = prepared[i];
+            const prog = clamp01((rt - r.cityDelay) / 0.45);
+            if (prog <= 0) continue;
+            const e = prog >= 1 ? 1 : easeOutCubic(prog);
+            ctx.globalAlpha = e;
+            const dy = (1 - e) * 10;
+            ctx.drawImage(citySprite, r.x - 9, r.y + dy - 9, 18, 18);
+          }
         }
       }
 
-      // 5. Hanoi marker, radial glow & expanding pulse rings (0.15s -> 0.75s, power3.out, y: +14 -> 0)
+      // 5. Hanoi marker, radial glow & expanding pulse rings
       if (rt >= 0.15) {
         const hProg = clamp01((rt - 0.15) / 0.6);
         const hEase = hProg >= 1 ? 1 : easeOutCubic(hProg);
@@ -324,9 +389,8 @@ export function RouteMapCanvas({
         ctx.globalAlpha = hEase;
         ctx.drawImage(hanoiGlowSprite, hx - 46, hY - 46, 92, 92);
 
-        // Two staggered expanding rings (2.6s period, 1.3s offset, scale 0.4 -> 3.2, opacity 0.9 -> 0)
         if (!reduced) {
-          ctx.setLineDash([]);
+          ctx.setLineDash(DASH_NONE);
           ctx.strokeStyle = "#FC2F4D";
           ctx.lineWidth = 1.6;
           for (let ring = 0; ring < 2; ring++) {
@@ -343,9 +407,8 @@ export function RouteMapCanvas({
           }
         }
 
-        // Crisp Hanoi dot on top
         ctx.globalAlpha = hEase;
-        ctx.setLineDash([]);
+        ctx.setLineDash(DASH_NONE);
         ctx.fillStyle = "#DA3A41";
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 3.2;
@@ -384,7 +447,7 @@ export function RouteMapCanvas({
     const startLandPreload = () => {
       if (landLoading || landLoaded || disposed) return;
       landLoading = true;
-      resize();
+      ensureSize();
       const img = new Image();
       img.decoding = "async";
       img.src = landSrc;
@@ -395,8 +458,8 @@ export function RouteMapCanvas({
         landLoaded = true;
         const finishBake = () => {
           if (disposed) return;
-          resize();
-          bakeLand();
+          ensureSize();
+          paintBaseCanvas();
           if (inView && revealed) draw(performance.now());
         };
         if (inView) finishBake();
@@ -415,13 +478,19 @@ export function RouteMapCanvas({
     const startReveal = (instant: boolean) => {
       if (revealed && !instant) return;
       startLandPreload();
-      resize();
+      ensureSize();
       revealed = true;
-      revealStart = instant || reduced ? -10 : performance.now() * 0.001;
+      if (instant || reduced) {
+        revealStart = -10;
+        baseHasRoutes = true;
+        setBaseOpacity(1);
+        paintBaseCanvas();
+      } else {
+        revealStart = performance.now() * 0.001;
+      }
       sync();
     };
 
-    // Listen for coordinated reveal event from MotionEngine
     const onRevealEvent = (e: Event) => {
       const instant = Boolean((e as CustomEvent<{ instant?: boolean }>).detail?.instant);
       startReveal(instant);
@@ -431,10 +500,8 @@ export function RouteMapCanvas({
       startReveal(figureEl.dataset.mapReveal === "instant");
     }
 
-    // Pre-decode & bake land SVG during idle (well before scrolling from Hero -> Map)
     const cancelIdlePreload = scheduleIdle(startLandPreload, 450);
 
-    // Also trigger preload early if user starts scrolling toward #routes before idle fires
     const prepIO = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
@@ -442,15 +509,13 @@ export function RouteMapCanvas({
           startLandPreload();
         }
       },
-      { rootMargin: "250px 0px", threshold: 0 },
+      { rootMargin: "350px 0px", threshold: 0 },
     );
-    prepIO.observe(canvas);
+    prepIO.observe(animCanvas);
 
-    // Pause/resume rAF strictly when map is in view
     const viewIO = new IntersectionObserver(
       ([entry]) => {
         inView = Boolean(entry?.isIntersecting);
-        // Fallback: if map enters view and MotionEngine was skipped/delayed, reveal cleanly
         if (inView && !revealed && !document.documentElement.classList.contains("js")) {
           startReveal(true);
         }
@@ -458,12 +523,16 @@ export function RouteMapCanvas({
       },
       { rootMargin: "60px 0px", threshold: 0 },
     );
-    viewIO.observe(canvas);
+    viewIO.observe(animCanvas);
 
-    const ro = new ResizeObserver(() => {
-      if (resize() && inView && revealed) draw(performance.now());
+    // ResizeObserver caches CSS dimensions so startReveal never forces a layout reflow
+    const ro = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (rect && applySize(rect.width, rect.height) && inView && revealed) {
+        draw(performance.now());
+      }
     });
-    ro.observe(canvas);
+    ro.observe(animCanvas);
 
     const onVisibility = () => {
       tabVisible = !document.hidden;
@@ -483,5 +552,10 @@ export function RouteMapCanvas({
     };
   }, [landSrc, routes, hx, hy, width, height]);
 
-  return <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />;
+  return (
+    <>
+      <canvas ref={baseCanvasRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" style={{ opacity: 0 }} />
+      <canvas ref={animCanvasRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
+    </>
+  );
 }

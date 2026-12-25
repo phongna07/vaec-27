@@ -59,6 +59,7 @@
 
   --warm: linear-gradient(135deg, #ffb43e 0%, #f47d29 40%, #fc6c40 65%, #da3a41 100%);
   --cta: linear-gradient(135deg, #fc6c40 0%, #da3a41 100%);
+  --edge-grad: linear-gradient(140deg, rgba(252, 182, 79, 0.7), rgba(188, 193, 251, 0.15) 40%, rgba(26, 238, 250, 0.45));
 
   --radius-card: 20px;
   --header-h: 64px;
@@ -260,9 +261,6 @@ a {
   }
 }
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .kv-layer {
-    transform: translate3d(calc(var(--px, 0) * var(--d, 1) * -14px), calc(var(--py, 0) * var(--d, 1) * -10px), 0);
-  }
   [data-anim-scope="hero"]:not(.is-offscreen) .kv-layer {
     will-change: transform;
   }
@@ -411,23 +409,19 @@ a {
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 24px 50px -24px rgba(20, 66, 209, 0.55);
 }
-/* gradient hairline border */
+/* gradient hairline border via border-box clip (zero mask-composite offscreen render pass) */
 .edge {
   position: relative;
+  border: 1px solid transparent;
+  background:
+    var(--edge-fill, linear-gradient(160deg, #1e1d62, #13114a)) padding-box,
+    var(--edge-grad) border-box;
 }
-.edge::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(140deg, rgba(252, 182, 79, 0.7), rgba(188, 193, 251, 0.15) 40%, rgba(26, 238, 250, 0.45));
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
+.glass.edge {
+  border-color: transparent;
+  background:
+    linear-gradient(160deg, #1e1d62, #13114a) padding-box,
+    var(--edge-grad) border-box;
 }
 
 .tba {
@@ -444,13 +438,12 @@ a {
   line-height: 1.6;
 }
 
-/* glow blobs — radial mask instead of expensive filter: blur(80px) */
+/* glow blobs — direct radial gradient (zero offscreen mask surface allocation) */
 .blob {
   position: absolute;
   border-radius: 50%;
   transform: scale(1.55);
-  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.45) 38%, transparent 72%);
-  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.45) 38%, transparent 72%);
+  background: radial-gradient(circle, currentColor 0%, color-mix(in srgb, currentColor 45%, transparent) 38%, transparent 72%);
   pointer-events: none;
   z-index: 0;
 }

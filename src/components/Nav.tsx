@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { links, nav } from "@/content/site";
 import { asset } from "@/lib/asset";
+import { isLenisActive, subscribeScroll } from "@/lib/scrollBus";
 
 /** Which nav item lights up for each section (scrollspy). */
 const SPY: Record<string, string> = {
@@ -20,8 +21,19 @@ const SPY: Record<string, string> = {
 export function Nav() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("home");
-  const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const scrolledRef = useRef(false);
+  const openRef = useRef(false);
+
+  useEffect(() => {
+    openRef.current = open;
+    const header = headerRef.current;
+    if (header) {
+      if (scrolledRef.current || open) header.dataset.scrolled = "true";
+      else delete header.dataset.scrolled;
+    }
+  }, [open]);
 
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -33,41 +45,55 @@ export function Nav() {
       if (el) io.observe(el);
     });
     let maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    let wasScrolled = false;
     let rafId = 0;
+
+    const applyScroll = (y: number, limit: number) => {
+      if (bar.current) bar.current.style.transform = `scaleX(${limit > 0 ? Math.min(1, Math.max(0, y / limit)) : 0})`;
+      const next = y > 24;
+      if (next !== scrolledRef.current) {
+        scrolledRef.current = next;
+        const header = headerRef.current;
+        if (header) {
+          if (next || openRef.current) header.dataset.scrolled = "true";
+          else delete header.dataset.scrolled;
+        }
+      }
+    };
 
     const measure = () => {
       maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     };
-    const syncScroll = () => {
+    const syncNative = () => {
       rafId = 0;
-      const y = window.scrollY;
-      if (bar.current) bar.current.style.transform = `scaleX(${maxScroll > 0 ? y / maxScroll : 0})`;
-      const next = y > 24;
-      if (next !== wasScrolled) {
-        wasScrolled = next;
-        setScrolled(next);
-      }
+      applyScroll(window.scrollY, maxScroll);
     };
-    const onScroll = () => {
-      if (!rafId) rafId = requestAnimationFrame(syncScroll);
+    const onNativeScroll = () => {
+      // When Lenis drives scroll, subscribeScroll updates synchronously on the exact same rAF frame
+      if (isLenisActive()) return;
+      if (!rafId) rafId = requestAnimationFrame(syncNative);
     };
+
+    const unsubScroll = subscribeScroll((scroll, limit) => {
+      applyScroll(scroll, limit > 0 ? limit : maxScroll);
+    });
+
     const ro = new ResizeObserver((entries) => {
       const entry = entries[0];
       const h = entry?.borderBoxSize?.[0]?.blockSize ?? entry?.contentRect.height;
       if (h) maxScroll = Math.max(0, h - window.innerHeight);
       else measure();
-      onScroll();
+      if (!isLenisActive()) onNativeScroll();
     });
     ro.observe(document.documentElement);
-    syncScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    syncNative();
+    window.addEventListener("scroll", onNativeScroll, { passive: true });
     window.addEventListener("resize", measure, { passive: true });
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      unsubScroll();
       io.disconnect();
       ro.disconnect();
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onNativeScroll);
       window.removeEventListener("resize", measure);
     };
   }, []);
@@ -81,16 +107,16 @@ export function Nav() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 ${
-        scrolled || open
-          ? "border-b border-white/10 bg-[rgba(13,10,48,0.78)] shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)] backdrop-blur-md"
-          : "border-b border-transparent bg-transparent"
-      }`}
+      ref={headerRef}
+      className="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-transparent transition-[background-color,border-color,box-shadow] duration-300 [contain:layout_style] [transform:translateZ(0)] data-[scrolled=true]:border-white/10 data-[scrolled=true]:bg-[rgba(13,10,48,0.92)] data-[scrolled=true]:shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)]"
     >
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1340px] items-center gap-4 px-[max(5vw,16px)]">
         <a href="#home" className="mr-auto flex items-center gap-3 no-underline" aria-label="VIEC 2027 home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={asset("/brand/kv/rubik-mark.webp")} alt="" width={128} height={128} decoding="async" className="h-10 w-10 drop-shadow-[0_0_14px_rgba(244,125,41,0.5)]" />
+          <span className="relative grid h-10 w-10 shrink-0 place-items-center">
+            <span aria-hidden className="pointer-events-none absolute -inset-1.5 rounded-full bg-[radial-gradient(circle,rgba(244,125,41,0.45)_0%,transparent_70%)]" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={asset("/brand/kv/rubik-mark.webp")} alt="" width={128} height={128} decoding="async" className="relative h-10 w-10" />
+          </span>
           <span className="flex flex-col leading-none">
             <span className="font-display text-[19px] font-extrabold tracking-[-0.01em]">VIEC</span>
             <span className="font-display text-[11px] font-semibold tracking-[0.32em] text-lavender">2027</span>

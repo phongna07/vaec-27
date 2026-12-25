@@ -6,7 +6,7 @@ import { Faq } from "./Faq";
 export function Rules() {
   return (
     <section id="rules" className="band relative isolate overflow-hidden" aria-labelledby="rules-title">
-      <div aria-hidden className="blob top-40 -left-40 h-[420px] w-[420px] bg-[#1442d1] opacity-20" />
+      <div aria-hidden className="blob top-40 -left-40 h-[420px] w-[420px] text-[#1442d1] opacity-20" />
       <Brick n={3} speed={1.4} className="top-[44%] right-[2%] w-[clamp(56px,6vw,92px)] opacity-90" />
       <Brick n={2} speed={2} className="top-[16%] right-[8%] w-[44px] opacity-60 max-sm:hidden" />
       <div className="wrap relative">
@@ -112,7 +112,7 @@ export function Rules() {
                   className={`group relative overflow-hidden rounded-[22px] p-7 ${hot ? "md:min-h-[370px]" : `glass glass-hover ${i === 0 ? "md:min-h-[240px]" : "md:min-h-[300px]"}`}`}
                   style={hot ? { background: "linear-gradient(160deg,#ffb43e 0%,#f47d29 38%,#fc6c40 64%,#da3a41 100%)", boxShadow: "0 30px 70px -30px rgba(252,108,64,.75)" } : undefined}
                 >
-                  {hot && <span aria-hidden className="blob -top-20 -right-10 h-56 w-56 bg-[#ffe4ab] opacity-40" />}
+                  {hot && <span aria-hidden className="blob -top-20 -right-10 h-56 w-56 text-[#ffe4ab] opacity-40" />}
                   <span
                     aria-hidden
                     className={`absolute -right-1 -bottom-7 font-display text-[104px] leading-none font-extrabold select-none transition-colors duration-500 ${

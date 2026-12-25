@@ -28,9 +28,9 @@ export function Overview() {
             <article
               key={t}
               className="edge relative overflow-hidden rounded-[22px] p-8"
-              style={{ background: i === 0 ? "linear-gradient(150deg,#1e3fe0,#18136a 70%)" : "linear-gradient(150deg,#3b2fc4,#18136a 70%)" }}
+              style={{ ["--edge-fill" as string]: i === 0 ? "linear-gradient(150deg,#1e3fe0,#18136a 70%)" : "linear-gradient(150deg,#3b2fc4,#18136a 70%)" }}
             >
-              <span aria-hidden className="blob -top-16 -right-16 h-48 w-48 bg-[#1cd8ff] opacity-30" />
+              <span aria-hidden className="blob -top-16 -right-16 h-48 w-48 text-[#1cd8ff] opacity-30" />
               <h4 className="relative font-display text-[24px] font-bold">{t}</h4>
               <p className="relative mt-3 text-[16.5px] text-[#dfe3ff]">{d}</p>
             </article>
@@ -67,7 +67,7 @@ export function Overview() {
         {/* who + format */}
         <div className="mt-14 grid gap-4 md:grid-cols-2" data-reveal="blocks">
           <div className="glass edge relative overflow-hidden p-7 sm:p-8">
-            <span aria-hidden className="blob -top-20 -right-20 h-56 w-56 bg-[#1aeefa] opacity-20" />
+            <span aria-hidden className="blob -top-20 -right-20 h-56 w-56 text-[#1aeefa] opacity-20" />
             <h3 className="relative font-display text-[24px] font-bold">Who can join</h3>
             <ul className="dots relative mt-5">
               {overview.whoCanJoin.map((x) => (
@@ -78,7 +78,7 @@ export function Overview() {
             </ul>
           </div>
           <div className="glass edge relative overflow-hidden p-7 sm:p-8">
-            <span aria-hidden className="blob -top-20 -right-20 h-56 w-56 bg-[#f47d29] opacity-20" />
+            <span aria-hidden className="blob -top-20 -right-20 h-56 w-56 text-[#f47d29] opacity-20" />
             <h3 className="relative font-display text-[24px] font-bold">Format</h3>
             <ol className="relative mt-5 grid gap-4">
               {overview.format.map((f, i) => (
