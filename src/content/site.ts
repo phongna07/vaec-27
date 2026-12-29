@@ -35,12 +35,13 @@ export const contact = {
 
 /* ------------------------------------------------------------------ */
 /* Key dates (ISO with +07:00)                                         */
+/* Only the early bird deadline is shown in full; every other date is  */
+/* shown by month, and the final Round 1 deadline is not shown.        */
 /* ------------------------------------------------------------------ */
 export const dates = {
-  round1Deadline: "2027-02-25T23:59:00+07:00",
-  finals: "2027-04-10T08:00:00+07:00",
-  round1DeadlineLabel: "February 25, 2027, 11:59 PM (GMT+7)",
-  finalsLabel: "Saturday, April 10, 2027 at VinUniversity",
+  earlyBird: "2027-01-24T23:59:00+07:00",
+  earlyBirdLabel: "Sunday, January 24, 11:59 PM",
+  finalsLabel: "April 2027",
 };
 
 /* ------------------------------------------------------------------ */
@@ -84,7 +85,7 @@ export const cities: { name: string; lon: number; lat: number; mobile?: boolean 
 /* ------------------------------------------------------------------ */
 export const registration = {
   title: "Registration is open",
-  text: "Join on your own or with a team, register in minutes, and get access to all six free classes. Registration closes with the Round 1 deadline on February 25, 2027.",
+  text: `Join on your own or with a team, register in minutes, and get access to all six free classes. The early bird deadline is ${dates.earlyBirdLabel} (GMT+7).`,
   checklist: [
     "Team name and each member's full name, school, grade and email",
     "Phone, WhatsApp or Zalo for the team lead",
@@ -181,9 +182,9 @@ export const overview = {
   ] as { text: string; tba?: boolean }[],
   format: [
     { label: "Round 1 (online)", text: "submit a pitch deck in English" },
-    { label: "Semifinal (Top 30)", text: "workshops, mentor and faculty guidance, promotional video, semifinal evaluation" },
+    { label: "Semifinal (Top 20)", text: "workshops, mentor and faculty guidance, promotional video, semifinal evaluation" },
     {
-      label: "Finals (Top 15, in person)",
+      label: "Finals (Top 10, in person)",
       text: "live pitch at VinUniversity to investors, entrepreneurs and academics. Pitch and Q&A length:",
       tba: true,
     },
@@ -202,11 +203,11 @@ export const whyJoin = {
 
 /* Timeline — `start`/`end` (YYYY-MM-DD, GMT+7, end exclusive) decide the "Now" stage. */
 export const timeline = [
-  { date: "Nov 29, 2026 – Jan 3, 2027", start: "2026-11-29", end: "2027-01-04", stage: "Launch & Learning Series", text: "Six free one-hour Sunday online classes, idea prompts and resources" },
-  { date: "By Feb 25, 2027", start: "2027-01-04", end: "2027-02-26", stage: "Round 1 submission", text: "Teams submit an English pitch deck for their venture" },
-  { date: "Mar 1, 2027", start: "2027-02-26", end: "2027-03-02", stage: "Top 30 Semifinalists announced", text: "A workshop with an experienced mentor" },
-  { date: "Mar 15, 2027", start: "2027-03-02", end: "2027-03-16", stage: "Top 15 Finalists announced", text: "Training sessions with mentors to prepare for the live Finals" },
-  { date: "Sat, Apr 10, 2027", start: "2027-03-16", end: "2027-04-11", stage: "Finals at VinUniversity", text: "Live pitches to judges, awards and networking" },
+  { date: "Nov 2026 – Jan 2027", start: "2026-11-29", end: "2027-01-04", stage: "Launch & Learning Series", text: "Six free one-hour Sunday online classes, idea prompts and resources" },
+  { date: dates.earlyBirdLabel, start: "2027-01-04", end: "2027-02-26", stage: "Round 1 submission: early bird deadline", text: "Teams submit an English pitch deck for their venture" },
+  { date: "March 2027", start: "2027-02-26", end: "2027-03-02", stage: "Top 20 Semifinalists announced", text: "A workshop with an experienced mentor" },
+  { date: "March 2027", start: "2027-03-02", end: "2027-03-16", stage: "Top 10 Finalists announced", text: "Training sessions with mentors to prepare for the live Finals" },
+  { date: dates.finalsLabel, start: "2027-03-16", end: "2027-04-11", stage: "Finals at VinUniversity", text: "Live pitches to judges, awards and networking" },
   { date: "After the Finals", start: "2027-04-11", end: "2099-01-01", stage: "Recognition", text: "Certificates, winner stories and continued community" },
 ];
 
@@ -229,10 +230,10 @@ export const rules = {
   meta: [
     { k: "File format", v: "PDF" },
     { k: "File name", v: "TeamName_VIEC2027.pdf" },
-    { k: "File size", v: "20 MB" },
+    { k: "File size", v: "25 MB" },
     { k: "Page limit", v: "15 pages, including everything" },
     { k: "Submit via", v: "Registration Form", href: links.register },
-    { k: "Deadline", v: dates.round1DeadlineLabel },
+    { k: "Early bird deadline", v: `${dates.earlyBirdLabel} (GMT+7)` },
   ] as { k: string; v?: string; href?: string }[],
   criteria: [
     { name: "Problem and customer discovery", weight: 20 },
@@ -246,9 +247,9 @@ export const rules = {
   /** Prizes & benefits — stepped tiers; each tier includes everything before it. `tba` adds a tag. */
   tiers: [
     { label: "Everyone", title: "All registered teams", items: [{ b: "Free learning:", t: "online classes on the basics of building a venture" }] },
-    { label: "Top 30", title: "Semifinalists", items: [{ b: "1 workshop", t: "with an experienced mentor" }, { b: "Certificates", t: "" }] },
+    { label: "Top 20", title: "Semifinalists", items: [{ b: "1 workshop", t: "with an experienced mentor" }, { b: "Certificates", t: "" }] },
     {
-      label: "Top 15",
+      label: "Top 10",
       title: "Finalists",
       items: [
         { b: "2+ training sessions", t: "with a mentor" },

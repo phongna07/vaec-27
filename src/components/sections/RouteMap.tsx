@@ -1,3 +1,4 @@
+import { dates } from "@/content/site";
 import { asset } from "@/lib/asset";
 import { MAP_H as H, MAP_W as W, routes as buildRoutes } from "@/lib/map";
 import { Brick } from "../Decor";
@@ -24,12 +25,12 @@ export function RouteMap() {
             id="routes-title"
             kicker="One stage for the world"
             title="From around the world to Hanoi"
-            lead="Round 1 is fully online, so teams can join from anywhere in Vietnam or around the world. The Top 15 finalists come together for a live pitch on Finals Day at VinUniversity."
+            lead="Round 1 is fully online, so teams can join from anywhere in Vietnam or around the world. The Top 10 finalists come together for a live pitch on Finals Day at VinUniversity."
           />
           <div className="mt-8 grid grid-cols-2 gap-3" data-reveal="blocks">
             {[
               ["100%", "online Round 1"],
-              ["Apr 10", "Finals in Hanoi"],
+              [dates.finalsLabel, "Finals in Hanoi"],
             ].map(([n, l]) => (
               <div key={l} className="glass p-4">
                 <b className="block font-display text-[clamp(22px,2.4vw,30px)] leading-none font-extrabold text-white">{n}</b>
@@ -46,7 +47,7 @@ export function RouteMap() {
           className="relative m-0 -mx-[max(5vw,16px)] tab:mx-0"
           data-map
           role="img"
-          aria-label="Map of Asia with flight routes from Ho Chi Minh City, Da Nang, Bangkok, Kuala Lumpur, Singapore, Jakarta, Manila, Hong Kong, Taipei, Seoul and Tokyo converging on Hanoi, where the Finals take place at VinUniversity on April 10."
+          aria-label={`Map of Asia with flight routes from Ho Chi Minh City, Da Nang, Bangkok, Kuala Lumpur, Singapore, Jakarta, Manila, Hong Kong, Taipei, Seoul and Tokyo converging on Hanoi, where the Finals take place at VinUniversity in ${dates.finalsLabel}.`}
         >
           <div className="relative" style={{ aspectRatio: `${W} / ${H}` }}>
             {/* Unified GPU-backed 2D canvas: pre-bakes /map/asia.svg + radial mask offscreen
@@ -81,7 +82,7 @@ export function RouteMap() {
             ))}
             <span data-label className="city-label hanoi left text-right" style={{ left: pct(hx - 12, W), top: pct(hy - 36, H) }}>
               <b className="block font-display text-[clamp(14px,1.4vw,17px)] font-bold text-white">Hanoi · VinUniversity</b>
-              <span className="text-[12px] text-[#fdbcd2] sm:text-[13px]">Finals, April 10</span>
+              <span className="text-[12px] text-[#fdbcd2] sm:text-[13px]">Finals, {dates.finalsLabel}</span>
             </span>
           </div>
         </figure>

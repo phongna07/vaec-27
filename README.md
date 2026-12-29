@@ -27,7 +27,7 @@ pnpm build    # static site → out/
 - **Hall of Fame**: shows one season (`hallOfFame`). Set `video.url` to the recap link. Save each photo in `public/hof/<year>/` as `<n>.webp` (1440px wide) and `<n>-sm.webp` (720px), then point `src` at it without the extension, e.g. `/hof/2026/1`.
 - **People**: put photos in `public/people/` and set `photo: "/people/name.webp"`.
 - **Timeline "Now" tag**: computed automatically from `start`/`end` (GMT+7).
-- **Countdown**: counts to `dates.round1Deadline`, then switches to `dates.finals`.
+- **Countdown**: counts to `dates.earlyBird`, then shows the Finals month (`dates.finalsLabel`).
 
 ## Where things live
 
