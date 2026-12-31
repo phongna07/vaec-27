@@ -37,6 +37,11 @@ export function Timeline() {
                 {now && <span className="rounded-full bg-coral px-2.5 py-0.5 text-[12px] font-bold tracking-wide text-white uppercase">Now</span>}
               </b>
               <p className="mt-1 text-mist">{s.text}</p>
+              {s.note && (
+                <p className="mt-1 text-mist">
+                  <b className="font-semibold text-peach">{s.note.b}</b> {s.note.t}
+                </p>
+              )}
             </div>
           </li>
         );

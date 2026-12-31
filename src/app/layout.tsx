@@ -43,7 +43,7 @@ const siteUrl = new URL(asset("/"), process.env.NEXT_PUBLIC_SITE_URL || "https:/
 const title = `${hero.title} · ${hero.fullName}`;
 const socialTitle = `${hero.title} | High School Entrepreneurship Competition`;
 const description =
-  "High school students worldwide, aged 14 to 18, can take six free online classes and compete for a chance to pitch at VinUniversity.";
+  "Students in Grades 8 to 12 worldwide can take six free online classes and compete for a chance to pitch at VinUniversity.";
 
 const shareImage = {
   url: new URL("brand/viec-2027-share.png", siteUrl),

@@ -58,7 +58,7 @@ export const hero = {
   tagline: "Pivot the venture, brighten the future",
   slogan: "Start early. Think big. Build real.",
   intro:
-    "Open to high school students (14–18 years old) across Vietnam and around the world. Free to learn, built to pitch.",
+    "Open to students in Grades 8 to 12 across Vietnam and around the world. Free to learn, built to pitch.",
 };
 
 /* ------------------------------------------------------------------ */
@@ -169,13 +169,13 @@ export const hallOfFame: {
 export const overview = {
   kicker: "Overview",
   title: "Your journey from idea to pitch",
-  lead: "A learning and pitching program for high school students across Vietnam and around the world, run by Vinnovation, the VinUniversity Innovation & Entrepreneurship Club, with faculty advisor Senior Lecturer Marc Kramer.",
+  lead: "A learning and pitching program for students in Grades 8 to 12 across Vietnam and around the world, run by Vinnovation, the VinUniversity Innovation & Entrepreneurship Club, with faculty advisor Senior Lecturer Marc Kramer.",
   mission:
-    "Inspire high school students, aged 14 to 18, to think like entrepreneurs: solve meaningful problems, build scalable ideas, and gain the confidence and practical skills to create new ventures, while connecting them with VinUniversity's academic community.",
+    "Inspire students in Grades 8 to 12 to think like entrepreneurs: solve meaningful problems, build scalable ideas, and gain the confidence and practical skills to create new ventures, while connecting them with VinUniversity's academic community.",
   vision:
     "A region where young people see themselves as founders, where Vietnam is known for invention, not only manufacturing, and where talented students build their future at home.",
   whoCanJoin: [
-    { text: "High school students aged 14–18 (or equivalent)" },
+    { text: "Students in Grades 8 to 12 (or equivalent)" },
     { text: "Students from Vietnam and around the world" },
     { text: "Compete individually or as a team of up to 5 people, all work in English" },
     { text: "Members under 18 need parent or guardian consent" },
@@ -201,13 +201,22 @@ export const whyJoin = {
   ],
 };
 
-/* Timeline — `start`/`end` (YYYY-MM-DD, GMT+7, end exclusive) decide the "Now" stage. */
-export const timeline = [
+/* Timeline — `start`/`end` (YYYY-MM-DD, GMT+7, end exclusive) decide the "Now" stage; */
+/* stages may overlap. `note` adds a highlighted line under the text.                  */
+export const timeline: { date: string; start: string; end: string; stage: string; text: string; note?: { b: string; t: string } }[] = [
   { date: "Nov 2026 – Jan 2027", start: "2026-11-29", end: "2027-01-04", stage: "Launch & Learning Series", text: "Six free one-hour Sunday online classes, idea prompts and resources" },
-  { date: dates.earlyBirdLabel, start: "2027-01-04", end: "2027-02-26", stage: "Round 1 submission: early bird deadline", text: "Teams submit an English pitch deck for their venture" },
-  { date: "March 2027", start: "2027-02-26", end: "2027-03-02", stage: "Top 20 Semifinalists announced", text: "A workshop with an experienced mentor" },
-  { date: "March 2027", start: "2027-03-02", end: "2027-03-16", stage: "Top 10 Finalists announced", text: "Training sessions with mentors to prepare for the live Finals" },
-  { date: dates.finalsLabel, start: "2027-03-16", end: "2027-04-11", stage: "Finals at VinUniversity", text: "Live pitches to judges, awards and networking" },
+  { date: "Jan 2027", start: "2027-01-01", end: "2027-02-01", stage: "School tour", text: "The VIEC team visits schools to introduce the competition" },
+  {
+    date: dates.earlyBirdLabel,
+    start: "2027-01-04",
+    end: "2027-02-26",
+    stage: "Round 1 submission: early bird deadline",
+    text: "Teams submit an English pitch deck for their venture",
+    note: { b: "Early bird benefit:", t: "get feedback by email (no resubmission allowed)" },
+  },
+  { date: "March 2027", start: "2027-02-26", end: "2027-04-01", stage: "Top 20 Semifinalists announced", text: "A workshop with an experienced mentor" },
+  { date: "April 2027", start: "2027-04-01", end: "2027-04-11", stage: "Top 10 Finalists announced", text: "Training sessions with mentors to prepare for the live Finals" },
+  { date: dates.finalsLabel, start: "2027-04-01", end: "2027-04-11", stage: "Finals at VinUniversity", text: "Live pitches to judges, awards and networking" },
   { date: "After the Finals", start: "2027-04-11", end: "2099-01-01", stage: "Recognition", text: "Certificates, winner stories and continued community" },
 ];
 
@@ -253,7 +262,8 @@ export const rules = {
       title: "Finalists",
       items: [
         { b: "2+ training sessions", t: "with a mentor" },
-        { b: "Cash prizes", t: "for winning teams", tba: "Amounts TBA" },
+        { b: "Cash prizes:", t: "$1,000 in total" },
+        { b: "Special funding:", t: "$500 from Vinpearl for the best team in the Hospitality category" },
         { b: "Scholarships", t: "for winning teams", tba: "Value TBA" },
         { b: "Certificates", t: "" },
         { b: "Campus experience:", t: "pitch live at VinUniversity" },
@@ -275,7 +285,7 @@ export const rules = {
 /** FAQ — `tba` appends a "To be announced" tag after the answer. */
 export const faq: { q: string; a: string; tba?: boolean }[] = [
   { q: "Is it free to join?", a: "All six classes are free. Entry fee details will be announced." },
-  { q: "Who is eligible?", a: "VIEC 2027 is open to high school students aged 14 to 18." },
+  { q: "Who is eligible?", a: "VIEC 2027 is open to students in Grades 8 to 12." },
   { q: "I'm not in Vietnam. Can I join?", a: "Yes. International students are welcome, and Round 1 is fully online." },
   { q: "How many people per team?", a: "Each team has 1 to 5 people, so you can also join individually." },
   { q: "Do I need a business background?", a: "No. The classes cover the basics, and ideas from tech, health, sustainability and social impact are all welcome." },
